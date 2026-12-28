@@ -233,12 +233,11 @@ const cats=()=>site().cats||['자유','질문','정보','분실물'],lcats=()=>s
 
 /* 메인 문구: 한국어와 일본어가 번갈아 나옴. 관리자가 문구를 직접 바꾸면 그 문구만 나옴 */
 const KT='일본어과의 일 년을\n함께 만들어 갑니다',JT='日本語科の一年を\n共につくっていきます',KS='행사와 공지, 투표와 사진까지 모두 이곳에서.',JS='行事も投票も写真も、すべてここに。';
-const chs=t=>{let i=0;return t.split('\n').map(l=>`<b>${[...l].map(c=>`<i style="--i:${i++}">${c===' '?'&nbsp;':c}</i>`).join('')}</b>`).join('')};
+const chs=t=>t.split('\n').map((l,i)=>`<b style="--i:${i}">${l}</b>`).join('');
 function two(t,u){const sq=v=>String(v||'').replace(/\s+/g,'');if(t&&sq(t)!==sq(KT))return `<h1>${esc(t)}</h1><p>${esc(u||KS)}</p>`;const j=S.ja?' ja':'',w=u&&sq(u)!==sq(KS);
 return `<h1 class="tw${j}" aria-label="${KT.replace('\n',' ')}"><span aria-hidden="true">${chs(KT)}</span><span lang="ja" aria-hidden="true">${chs(JT)}</span></h1>`+(w?`<p>${esc(u)}</p>`:`<p class="tw${j}" aria-label="${KS}"><span aria-hidden="true"><i>${KS}</i></span><span lang="ja" aria-hidden="true"><i>${JS}</i></span></p>`)}
-/* 제목은 화면에 보이고 스크롤이 멈춰 있을 때만 바뀜. 스크롤 중에는 바꾸지 않아서 끊기지 않음 */
-let mvd=0,swp=performance.now();for(const k of['scroll','touchstart','touchmove','wheel'])addEventListener(k,()=>mvd=performance.now(),{passive:true});
-setInterval(()=>{const L=$$('#v .tw'),t=performance.now();if(!L.length||RM.matches||document.hidden||scrollY>innerHeight*.35||t-mvd<700||HD.classList.contains('fo')){if(t-swp>3400)swp=t-3400;return}if(t-swp<4200)return;swp=t;S.ja=!S.ja;L.forEach(e=>e.classList.toggle('ja',S.ja))},400);
+/* 제목이 보이는 동안 번갈아 바뀜(스크롤 중에도). 줄 단위로 투명도와 위치만 움직여서 그래픽 장치가 처리하므로 스크롤을 막지 않음 */
+let swp=performance.now();setInterval(()=>{const L=$$('#v .tw'),t=performance.now();if(!L.length||RM.matches||document.hidden||scrollY>innerHeight*.6||HD.classList.contains('fo')){if(t-swp>3400)swp=t-3400;return}if(t-swp<4000)return;swp=t;S.ja=!S.ja;L.forEach(e=>e.classList.toggle('ja',S.ja))},200);
 
 /* 움직임: 화면 전환, 스크롤하면 떠오르기, 막대 채우기. 기기에서 "동작 줄이기"를 켜면 모두 끔 */
 const RM=matchMedia('(prefers-reduced-motion:reduce)'),OUT='cubic-bezier(.19,1,.22,1)',UP=n=>[{opacity:0,transform:`translateY(${n}px)`},{opacity:1,transform:'none'}];

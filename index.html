@@ -75,9 +75,9 @@ header.fo{background:light-dark(#fafafc,#161617)}
 .fj img{position:relative;width:100%;height:auto;display:block}
 .fj i{position:absolute;left:50.4%;top:1.5%;width:20%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:linear-gradient(#e2223b,#b3122d)}
 .hero:not(.ph1)::after{content:"";position:absolute;inset:auto 0 0;z-index:1;height:var(--g,62%);background:linear-gradient(#0000,color-mix(in srgb,var(--soft) 78%,#0000) 42%,var(--soft) 74%);pointer-events:none}
-.tw{display:grid}.tw>span{grid-area:1/1}.tw b{display:block;font:inherit;white-space:nowrap}.tw i{font-style:normal;display:inline-block;transition:opacity .6s var(--ap),transform 1s var(--out);transition-delay:calc(var(--i,4)*26ms)}
+.tw{display:grid}.tw>span{grid-area:1/1}.tw b{font:inherit;white-space:nowrap}.tw b,.tw i{display:block;font-style:normal;will-change:opacity,transform;transition:opacity .5s linear,transform .9s var(--out);transition-delay:calc(var(--i,1)*70ms)}
 .tw>[lang=ja]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;letter-spacing:-.02em}h1.tw>[lang=ja]{font-size:.9em;line-height:1.245;font-weight:700}p.tw>[lang=ja]{font-size:.92em}
-.tw:not(.ja)>[lang=ja] i{opacity:0;transform:translateY(.42em)}.tw.ja>:not([lang]) i{opacity:0;transform:translateY(-.42em)}
+.tw:not(.ja)>[lang=ja] :is(b,i){opacity:0;transform:translate3d(0,.4em,0)}.tw.ja>:not([lang]) :is(b,i){opacity:0;transform:translate3d(0,-.4em,0)}
 .say{font:700 clamp(30px,5.2vw,62px)/1.28 var(--ser);letter-spacing:-.04em;max-width:15em;margin:clamp(90px,17vh,190px) auto;text-align:center;word-break:keep-all;text-wrap:balance}.say i{font-style:normal}
 .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hero .fj{z-index:0}
 .fj.torii{--f:min(135svh,196vw);margin-top:0}.fj.matsuri{--f:max(min(100vw,178svh),125svh);margin-top:calc(var(--f)*-.055)}.fj.sakura{--f:max(100vw,112svh);margin-top:calc(var(--f)*-.07)}
@@ -245,6 +245,6 @@ dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=b131052d"></script>
+<script src="app.js?v=33d521fd"></script>
 </body>
 </html>
