@@ -3,6 +3,6 @@
 window.SITE_CONFIG = {
   url: "https://esrcsgfyzgwbpawpgzae.supabase.co",
   key: "sb_publishable_N2TjvE_18Z2c_PD08ppNZA_Ai31VrVH",
-  // 학교가 구글 로그인을 막았을 때만 true (Supabase 에서 app.codes_on(true) 도 실행)
-  codes: false
+  // 개인 코드 로그인 (Supabase 에서 app.codes_on(true) 와 Allow anonymous sign-ins 도 켜야 함)
+  codes: true
 };
