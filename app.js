@@ -236,9 +236,9 @@ const KT='일본어과의 일 년을\n함께 만들어 갑니다',JT='日本語�
 const chs=t=>{let i=0;return t.split('\n').map(l=>`<b>${[...l].map(c=>`<i style="--i:${i++}">${c===' '?'&nbsp;':c}</i>`).join('')}</b>`).join('')};
 function two(t,u){const sq=v=>String(v||'').replace(/\s+/g,'');if(t&&sq(t)!==sq(KT))return `<h1>${esc(t)}</h1><p>${esc(u||KS)}</p>`;const j=S.ja?' ja':'',w=u&&sq(u)!==sq(KS);
 return `<h1 class="tw${j}" aria-label="${KT.replace('\n',' ')}"><span aria-hidden="true">${chs(KT)}</span><span lang="ja" aria-hidden="true">${chs(JT)}</span></h1>`+(w?`<p>${esc(u)}</p>`:`<p class="tw${j}" aria-label="${KS}"><span aria-hidden="true"><i>${KS}</i></span><span lang="ja" aria-hidden="true"><i>${JS}</i></span></p>`)}
-/* 제목은 맨 위에서 멈춰 있을 때만 바뀜. 스크롤 중에는 바꾸지 않아서 끊기지 않음 */
+/* 제목은 화면에 보이고 스크롤이 멈춰 있을 때만 바뀜. 스크롤 중에는 바꾸지 않아서 끊기지 않음 */
 let mvd=0,swp=performance.now();for(const k of['scroll','touchstart','touchmove','wheel'])addEventListener(k,()=>mvd=performance.now(),{passive:true});
-setInterval(()=>{const L=$$('#v .tw'),t=performance.now();if(!L.length||RM.matches||document.hidden||scrollY>4||t-mvd<1600||HD.classList.contains('fo')){if(t-swp>3600)swp=t-3600;return}if(t-swp<5200)return;swp=t;S.ja=!S.ja;L.forEach(e=>e.classList.toggle('ja',S.ja))},400);
+setInterval(()=>{const L=$$('#v .tw'),t=performance.now();if(!L.length||RM.matches||document.hidden||scrollY>innerHeight*.35||t-mvd<700||HD.classList.contains('fo')){if(t-swp>3400)swp=t-3400;return}if(t-swp<4200)return;swp=t;S.ja=!S.ja;L.forEach(e=>e.classList.toggle('ja',S.ja))},400);
 
 /* 움직임: 화면 전환, 스크롤하면 떠오르기, 막대 채우기. 기기에서 "동작 줄이기"를 켜면 모두 끔 */
 const RM=matchMedia('(prefers-reduced-motion:reduce)'),OUT='cubic-bezier(.19,1,.22,1)',UP=n=>[{opacity:0,transform:`translateY(${n}px)`},{opacity:1,transform:'none'}];
@@ -346,12 +346,12 @@ if(n<steps.length-1)n++;else if(steps.length>1&&v[n]!==v[n-1])bad('비밀번호�
 if(!u.open)return;$('.keys').classList.remove('w');busy=false;dr()};
 u.onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};u.onkeydown=e=>{if(/^[0-9]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='Backspace'){e.preventDefault();key('x')}};
 u.onclose=()=>end(no,{say:'관리자 잠금을 풀어야 할 수 있습니다'});u.showModal();$('#ux').onclick=()=>u.close();dr()});
-let ulp=null;const unlock=()=>ulp||(ulp=(me().pin?pinPad('관리자 비밀번호',['숫자 6자리를 입력해주십시오'],v=>rpc('pin_open',{p_pin:v[0]})):pinPad('관리자 비밀번호 설정',['사용할 숫자 6자리를 입력해주십시오','확인을 위해 한 번 더 입력해주십시오'],v=>rpc('pin_set',{p_old:null,p_new:v[1]}))).finally(()=>ulp=null));
+let ulp=null;const unlock=()=>ulp||(ulp=(me().pin?pinPad('관리자 비밀번호',['숫자 6자리를 입력해주십시오'],v=>rpc('pin_open',{p_pin:v[0]})):pinPad('관리자 비밀번호 설정',['사용할 숫자 6자리를 입력해주십시오','비밀번호 확인을 위해 다시 입력해주십시오'],v=>rpc('pin_set',{p_old:null,p_new:v[1]}))).finally(()=>ulp=null));
 const priv=()=>open(`<h3 style="font-size:24px">개인정보 안내</h3><div style="margin-top:14px;display:grid;gap:14px">${[['받는 정보','학번, 이름, 학년, 구글 이메일과 구글 이름, 학번으로 로그인할 때 사용하는 비밀번호(원래 값을 알 수 없도록 변환하여 저장), 여기에 직접 남긴 투표와 신청, 글, 사진, 쪽지'],['사용 목적','우리 과 학생인지 확인하고 투표, 종목 신청, 공지 확인을 한 사람에 한 번씩 받기 위해서입니다. 다른 목적으로는 사용하지 않습니다.'],['보는 사람','이름과 학년은 승인된 우리 과 학생이 볼 수 있습니다. 학번과 앞부분을 가린 이메일은 과대단만 볼 수 있습니다.'],['비밀 투표와 건의','과대단 화면에는 비밀 투표의 선택과 건의한 사람이 보이지 않습니다. 다만 저장소를 관리하는 과대는 마감 전 투표와 건의한 사람을 기술적으로 확인할 수 있습니다. 비밀 투표는 마감하면 누가 골랐는지를 지웁니다.'],['보관하는 곳','Supabase 의 저장소와 구글 로그인을 사용합니다. 전체 이메일은 로그인 확인을 위해 저장소 안에만 있습니다.'],['지우는 때','탈퇴하거나 졸업, 전출하면 지웁니다. 남은 정보도 2028년 3월에 모두 지웁니다. 승인되지 않은 신청은 30일, 건의와 관리 기록은 1년 뒤에 지웁니다.'],['내 권리','내 정보에서 언제든 탈퇴하고 모두 지울 수 있습니다. 동의하지 않아도 되지만, 그러면 이 사이트를 이용할 수 없습니다. 투표와 신청은 과대단에게 직접 문의해주십시오.']].map(([a,b])=>`<div><b>${a}</b><p class="m">${b}</p></div>`).join('')}</div><p style="margin-top:14px"><a class="m" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 전체 보기</a></p><button class="b" data-x style="margin-top:22px">닫기</button>`);
 const A={
 rel(){location.reload()},priv,
 async unlock(){const f=!me().pin;await unlock();await pull();toast(f?'관리자 비밀번호를 설정했습니다':'잠금을 풀었습니다')},
-async pinc(){await pinPad('관리자 비밀번호 변경',['현재 비밀번호를 입력해주십시오','새 비밀번호 6자리를 입력해주십시오','확인을 위해 한 번 더 입력해주십시오'],v=>rpc('pin_set',{p_old:v[0],p_new:v[2]}));await pull();toast('관리자 비밀번호를 변경했습니다')},
+async pinc(){await pinPad('관리자 비밀번호 변경',['현재 비밀번호를 입력해주십시오','새 비밀번호 6자리를 입력해주십시오','비밀번호 확인을 위해 다시 입력해주십시오'],v=>rpc('pin_set',{p_old:v[0],p_new:v[2]}));await pull();toast('관리자 비밀번호를 변경했습니다')},
 shr(b){try{b.checked?localStorage.setItem('keep','1'):localStorage.removeItem('keep')}catch{}},
 eye(b){b.form.querySelectorAll('#lc,#po,#pw1,#pw2').forEach(x=>x.type=b.checked?'text':'password')},
 pwc(){open(`<h3 style="font-size:24px">비밀번호 변경</h3>${pwf(me().no,1)}<button class="b" data-x style="margin-top:10px;width:100%">취소</button>`)},
