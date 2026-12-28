@@ -159,7 +159,7 @@ dialog{border:0;border-radius:28px;padding:0;width:min(560px,94vw);max-width:non
 #lb{width:100vw;height:100dvh;max-height:none;background:#000;border-radius:0;color:#fff}
 #lb .tr{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#lb figure{flex:0 0 100%;scroll-snap-align:center;margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 12px 24px}#lb figure img,#lb figure video{max-width:100%;max-height:calc(100% - 50px);object-fit:contain}
 #lb .cx{position:absolute;z-index:2;width:46px;height:46px;border-radius:50%;background:#fff2;display:grid;place-items:center}
-#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:13px 24px;border-radius:99px;font-size:15px;opacity:0;transition:.2s;pointer-events:none;z-index:99;width:max-content;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;inset:auto 0 92px;margin:0 auto;transform:translateY(12px);background:var(--ink);color:var(--bg);padding:13px 24px;border-radius:26px;font-size:15px;opacity:0;transition:.2s;pointer-events:none;z-index:99;width:max-content;max-width:90vw}#toast.on{opacity:1;transform:none}
 footer{background:var(--soft)}footer .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-block:44px}
 footer .w>*{text-decoration:none}footer span{display:block;font-size:13px;color:var(--mut)}footer b{font:600 17px/1.6 var(--ser);user-select:text}
 @media(max-width:600px){footer .w{grid-template-columns:minmax(0,1fr)}}
@@ -220,6 +220,6 @@ dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=5dd65e81"></script>
+<script src="app.js?v=57c1e756"></script>
 </body>
 </html>
