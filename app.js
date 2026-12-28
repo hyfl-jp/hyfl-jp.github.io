@@ -242,11 +242,34 @@ const KT='일본어과의 일 년을\n함께 만들어 갑니다',JT='日本語�
 const chs=t=>t.split('\n').map((l,i)=>`<b style="--i:${i}">${l}</b>`).join('');
 function two(t,u){const sq=v=>String(v||'').replace(/\s+/g,'');if(t&&sq(t)!==sq(KT))return `<h1>${esc(t)}</h1><p>${esc(u||KS)}</p>`;const j=S.ja?' ja':'',w=u&&sq(u)!==sq(KS);
 return `<h1 class="tw${j}" aria-label="${KT.replace('\n',' ')}"><span aria-hidden="true">${chs(KT)}</span><span lang="ja" aria-hidden="true">${chs(JT)}</span></h1>`+(w?`<p>${esc(u)}</p>`:`<p class="tw${j}" aria-label="${KS}"><span aria-hidden="true"><i>${KS}</i></span><span lang="ja" aria-hidden="true"><i>${JS}</i></span></p>`)}
-/* 제목이 보이는 동안 번갈아 바뀜(스크롤 중에도). 줄 단위로 투명도와 위치만 움직여서 그래픽 장치가 처리하므로 스크롤을 막지 않음 */
-let swp=performance.now();setInterval(()=>{const L=$$('#v .tw'),t=performance.now();if(!L.length||RM.matches||document.hidden||scrollY>innerHeight*.6||HD.classList.contains('fo')){if(t-swp>3400)swp=t-3400;return}if(t-swp<4000)return;swp=t;S.ja=!S.ja;L.forEach(e=>e.classList.toggle('ja',S.ja))},200);
 
 /* 움직임: 화면 전환, 스크롤하면 떠오르기, 막대 채우기. 기기에서 "동작 줄이기"를 켜면 모두 끔 */
 const RM=matchMedia('(prefers-reduced-motion:reduce)'),OUT='cubic-bezier(.19,1,.22,1)',UP=n=>[{opacity:0,transform:`translateY(${n}px)`},{opacity:1,transform:'none'}];
+/* 제목 전환: 글자가 하나씩 흐려지며 넘어감. 흐린 글자는 처음 한 번만 그려두고 캔버스 한 장에 옮겨 그리므로, 스크롤 중에 다시 계산하는 것이 없고 글자끼리 어긋나지 않음 */
+const TW=(()=>{const BL=[1.1,2.4,4.2,7],cache=new Map();let L=[],sw=-1e9,on=0;
+const bez=(a,b,c,d)=>{const f=(p,q,t)=>3*(1-t)*(1-t)*t*p+3*(1-t)*t*t*q+t*t*t;return x=>{if(x<=0)return 0;if(x>=1)return 1;let l=0,h=1,t=x;for(let i=0;i<18;i++){t=(l+h)/2;if(f(a,c,t)<x)l=t;else h=t}return f(b,d,t)}},AP=bez(.4,0,.6,1),OU=bez(.19,1,.22,1);
+const text=(g,u,x,y)=>{g.font=u.font;g.fillStyle=u.col;for(const c of u.c)g.fillText(c[0],x+c[1],y+c[2])};
+function build(el){const R=el.getBoundingClientRect(),D=Math.min(3,devicePixelRatio||1),U=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+[...el.children].filter(x=>x.tagName==='SPAN').forEach((sp,ja)=>{let n=0;const whole=el.tagName==='P';for(const b of sp.children){const cs=getComputedStyle(b),em=parseFloat(cs.fontSize),nd=b.firstChild,tx=nd.data,font=`${cs.fontStyle} ${cs.fontWeight} ${em}px ${cs.fontFamily}`,pr=document.createElement('span');pr.style.cssText='display:inline-block;width:0;height:0';
+const rg=document.createRange(),Q=[];for(let k=0;k<tx.length;k++){rg.setStart(nd,k);rg.setEnd(nd,k+1);const q=rg.getClientRects()[0];Q.push(q?[tx[k],q.left-R.left,q.top-R.top,q.width,q.height]:null)}
+b.insertBefore(pr,nd);const base=pr.getBoundingClientRect().bottom-R.top,top0=Q.find(Boolean)[2];pr.remove();
+const mk=(q,i)=>{const X=Math.min(...q.map(c=>c[1])),Y=Math.min(...q.map(c=>c[2])),X2=Math.max(...q.map(c=>c[1]+c[3])),Y2=Math.max(...q.map(c=>c[2]+c[4]));x0=Math.min(x0,X);x1=Math.max(x1,X2);y0=Math.min(y0,Y);y1=Math.max(y1,Y2);U.push({ja,i,em,font,col:cs.color,x:X,y:Y,w:X2-X,h:Y2-Y,c:q.map(c=>[c[0],c[1]-X,base+c[2]-top0-Y]),s:[]})};
+if(whole)mk(Q.filter(q=>q&&q[0].trim()),4);else Q.forEach(q=>{if(q&&q[0].trim())mk([q],n);n++})}});
+/* 흐린 정도마다 한 장씩. 흐릴수록 작게 그려서 메모리를 아낌 */
+BL.forEach((bl,l)=>{const f=Math.min(D,3.6/bl),m=Math.ceil(bl*3)+2,A=document.createElement('canvas');let X=0,Y=0,H=0,W=0;for(const u of U){const w=Math.ceil((u.w+2*m)*f),h=Math.ceil((u.h+2*m)*f);if(X&&X+w>1400){X=0;Y+=H+2;H=0}u.s[l]={A,x:X,y:Y,w,h,m,f};X+=w+2;H=Math.max(H,h);W=Math.max(W,X)}
+A.width=W;A.height=Y+H;const g=A.getContext('2d'),O=6000;for(const u of U){const z=u.s[l];g.save();g.beginPath();g.rect(z.x,z.y,z.w,z.h);g.clip();g.setTransform(f,0,0,f,z.x-O,z.y);g.shadowColor=u.col;g.shadowBlur=2*bl*f;g.shadowOffsetX=O;text(g,u,m,m);g.restore()}});
+const e=Math.max(...U.map(u=>u.em))*.42+24,cv=document.createElement('canvas');x0=Math.floor(x0-e);y0=Math.floor(y0-e);const w=Math.ceil(x1+e)-x0,h=Math.ceil(y1+e)-y0;cv.className='twc';cv.setAttribute('aria-hidden','true');cv.width=Math.round(w*D);cv.height=Math.round(h*D);cv.style.cssText=`left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`;return{cv,g:cv.getContext('2d'),U,D,x0,y0}}
+function draw(o,t){const{g,U,D}=o;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,o.cv.width,o.cv.height);g.setTransform(D,0,0,D,-o.x0*D,-o.y0*D);const cur=S.ja?1:0;
+for(const u of U){const a=t-u.i*26,e=AP(a/600),k=OU(a/1000),inn=u.ja===cur,op=inn?e:1-e;if(op<.004)continue;const bl=7*(1-op),y=u.y+(u.ja?1:-1)*.42*u.em*(inn?1-k:k);
+if(bl<.04){g.globalCompositeOperation='source-over';g.globalAlpha=op;text(g,u,u.x,y);continue}
+let l=0;while(l<3&&bl>BL[l])l++;const lo=l?BL[l-1]:0,f=(bl-lo)/(BL[l]-lo),sp=(z,al)=>{if(al<.004)return;g.globalAlpha=al;g.drawImage(z.A,z.x,z.y,z.w,z.h,u.x-z.m,y-z.m,z.w/z.f,z.h/z.f)};
+g.globalCompositeOperation='lighter';if(l)sp(u.s[l-1],op*(1-f));else{g.globalAlpha=op*(1-f);text(g,u,u.x,y)}sp(u.s[l],op*f)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+function step(){const t=performance.now()-sw,end=t>2100;for(const o of L)draw(o,end?1e9:t);if(end)on=0;else requestAnimationFrame(step)}
+const run=()=>{if(!on){on=1;step()}};
+function mount(){const E=$$('#v .tw');L=[];if(!E.length||RM.matches)return;for(const el of E){const cs=[...el.children].filter(x=>x.tagName==='SPAN').map(x=>getComputedStyle(x)),k=[el.tagName,el.clientWidth,devicePixelRatio,el.textContent,...cs.flatMap(c=>[c.fontSize,c.fontFamily,c.color,c.lineHeight])].join('|');
+let o=cache.get(k);if(!o){try{o=build(el)}catch(e){console.error(e);continue}if(cache.size>5)cache.clear();cache.set(k,o)}const old=el.querySelector('canvas');if(old&&old!==o.cv)old.remove();if(o.cv.parentNode!==el)el.append(o.cv);el.classList.add('cv');L.push(o)}run()}
+const again=()=>{cache.clear();mount()};if(document.fonts)document.fonts.addEventListener('loadingdone',again);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>setTimeout(again,60));addEventListener('resize',()=>mount());
+setInterval(()=>{if(!L.length||RM.matches||document.hidden||S.hero===0)return;S.ja=!S.ja;sw=performance.now();$$('#v .tw').forEach(e=>e.classList.toggle('ja',S.ja));run()},5200);return{mount}})();
 let VT,PK='',T0=0,PY=0;
 function trans(fn,k){const h=document.documentElement;if(!document.startViewTransition||RM.matches||document.hidden)return fn();h.dataset.vt=k;const t=VT=document.startViewTransition(fn);t.ready.catch(()=>{});t.updateCallbackDone.catch(e=>console.error(e));t.finished.catch(()=>{}).then(()=>{if(VT===t)delete h.dataset.vt})}
 let PG=0;const page=(k='page',y=0)=>trans(()=>{PG=1;try{render()}finally{PG=0}scrollTo(0,y);rise()},k);
@@ -273,7 +296,7 @@ function render(){S.admin=un()&&route()==='admin';document.body.classList.toggle
 const k=a&&v.contains(a)&&a.dataset?[a.dataset.a,a.dataset.v]:null;chrome();const np=S.r&&S.r.me.pw===false,ky=np?'setpw':S.r?route()+(S.admin?'!':''):'login'+((S.st||{}).state||''),B=ky===PK?new Map(barL().map(([k,x])=>[k,x.style.width])):0;if(ky!==PK){PK=ky;T0=performance.now()}v.innerHTML=V[np?'setpw':S.r?route():'login']();
 FX();for(const id in S.draft){const e=document.getElementById(id);if(e)e.value=S.draft[id]}filt();const on=$('.as nav .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-110;
 if(k&&k[0]){const e=$$('#v [data-a]').find(x=>x.dataset.a===k[0]&&x.dataset.v===k[1]);if(e)e.focus({preventScroll:true})}
-if(B&&!RM.matches)barL().forEach(([k,x])=>{const o=B.get(k)||'0%',w=x.style.width;if(o!==w)x.animate([{width:o},{width:w}],{duration:900,easing:OUT})});rise();intro()}
+if(B&&!RM.matches)barL().forEach(([k,x])=>{const o=B.get(k)||'0%',w=x.style.width;if(o!==w)x.animate([{width:o},{width:w}],{duration:900,easing:OUT})});TW.mount();rise();intro()}
 let rq=0;const later=()=>{clearTimeout(rq);rq=setTimeout(render,30)};
 const filt=()=>{const i=$('#flt');if(!i)return;const q=i.value.trim().toLowerCase();$$('#v [data-q]').forEach(x=>x.hidden=!x.dataset.q.includes(q))};
 $('#v').addEventListener('input',e=>{if(e.target.id==='flt')filt();if(e.target.id&&!/^(lc|fc|p[ow]\d?)$/.test(e.target.id))S.draft[e.target.id]=e.target.value});
@@ -460,7 +483,9 @@ function signedOut(){pn++;S.r=null;S.st=null;S.uid=null;S.admin=false;S.pick.cle
 async function login(no,code,F){let{data:{session}}=await sb.auth.getSession();if(!session){const{error:e}=await sb.auth.signInAnonymously();if(e)say(e.status===429?'현재 로그인 요청이 많습니다. 잠시 후 다시 시도해주십시오':'연결하지 못했습니다. 인터넷을 확인해주십시오')}
 const r=await rpc('login',{p_no:no.trim(),p_code:code.trim()});if(!r.ok)say(/일치하지 않습니다/.test(r.msg)?F?'학번 또는 개인 코드가 일치하지 않습니다. 이미 비밀번호를 설정하셨다면 "학번으로 로그인"을 이용해주십시오':'학번 또는 비밀번호가 일치하지 않습니다':r.msg);if(document.activeElement)document.activeElement.blur();location.hash='home';await pull()}
 /* 다른 사람이 바꾼 내용: 화면을 보고 있을 때만 번호를 확인하고, 바뀌었으면 새로 받음 */
-let bad=0;async function tick(){if(document.hidden)return;if(!S.r){if(S.st&&S.st.state==='wait'&&!S.redo){const{data}=await sb.rpc('my_status').catch(()=>({}));if(data&&data.state==='ok'){location.hash='home';await pull();toast('승인됐습니다. ようこそ!')}else if(data&&data.state!=='wait'){S.st=data;render()}}return}try{const v=await rpc('ver');if(S.r&&v!==S.r.ver)await pull();if(bad>1)ban('');bad=0}catch{if(S.r&&++bad===2)ban('<span>인터넷 연결이 끊겼습니다. 연결되면 자동으로 새로 불러오겠습니다.</span>')}}
+let bad=0;let mvd=-1e9;addEventListener('scroll',()=>mvd=performance.now(),{passive:true});
+/* 스크롤하는 동안에는 화면을 새로 그리지 않음 */
+async function tick(){if(document.hidden)return;if(performance.now()-mvd<900){clearTimeout(tick.t);tick.t=setTimeout(tick,1500);return}if(!S.r){if(S.st&&S.st.state==='wait'&&!S.redo){const{data}=await sb.rpc('my_status').catch(()=>({}));if(data&&data.state==='ok'){location.hash='home';await pull();toast('승인됐습니다. ようこそ!')}else if(data&&data.state!=='wait'){S.st=data;render()}}return}try{const v=await rpc('ver');if(S.r&&v!==S.r.ver)await pull();if(bad>1)ban('');bad=0}catch{if(S.r&&++bad===2)ban('<span>인터넷 연결이 끊겼습니다. 연결되면 자동으로 새로 불러오겠습니다.</span>')}}
 /* 잠금 시간이 지나면 관리자 내용을 화면에서 치움. 로그인 유지를 안 켠 기기는 15분 동안 안 쓰면 로그아웃 */
 let used=Date.now();['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>used=Date.now(),{passive:true}));
 setInterval(()=>{if(S.r&&shared()&&Date.now()-used>9e5)A.out();else if(un()&&Date.now()>S.lock)pull().catch(()=>{})},2e4);
