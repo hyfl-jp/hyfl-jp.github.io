@@ -3,6 +3,8 @@
 window.SITE_CONFIG = {
   url: "https://esrcsgfyzgwbpawpgzae.supabase.co",
   key: "sb_publishable_N2TjvE_18Z2c_PD08ppNZA_Ai31VrVH",
+  // 구글 로그인 클라이언트 ID (공개해도 되는 값). 비우면 Supabase 주소를 거쳐 로그인함
+  google: "294601076184-v7d11vvvi7trqnojrkpjofp7aouggh5q.apps.googleusercontent.com",
   // 개인 코드 로그인 (Supabase 에서 app.codes_on(true) 와 Allow anonymous sign-ins 도 켜야 함)
   codes: true
 };
