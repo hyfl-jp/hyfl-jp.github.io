@@ -72,7 +72,7 @@ const myT=()=>thr(S.r&&S.r.mine),allT=()=>thr(S.r&&S.r.inbox);
 // 저장소가 보내는 안내도 같은 말투로 바꿔서 보여줌
 const pol=t=>String(t).replace(/줘(?!요)|세요(?![가-힣])/g,x=>x==='줘'?'주십시오':'십시오').replace(/(이에요|예요)(?![가-힣])/g,'입니다').replace(/아니에요/g,'아닙니다').replace(/해요(?![가-힣])/g,'합니다').replace(/([가-힣])[어아]요(?![가-힣])/g,(m,c)=>(c.charCodeAt()-44032)%28?c+'습니다':m);
 const say=m=>{throw{say:pol(m)}};
-const errMsg=e=>e&&e.say?e.say:'저장하지 못했습니다. 인터넷을 확인하고 다시 해주십시오';
+const errMsg=e=>e&&e.say?e.say:!navigator.onLine||/fetch|network|load failed|timed? ?out/i.test(e&&e.message||'')?'인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도해주십시오':'처리하지 못했습니다. 잠시 후 다시 시도해주십시오';
 let sb=null;
 async function rpc(fn,args){const{data,error:e}=await sb.rpc(fn,args||{});if(!e)return data;
 if(e.code==='P0005'){await unlock();return rpc(fn,args)}
@@ -570,6 +570,8 @@ lb(b,k,i){view(inA(k),+i)},proof(b,id,i){view(d.pledges.find(p=>p.id===id).proof
 up(b,id){form('사진 · 영상 올리기',[['fs','사진 · 영상','files','여러 개를 한 번에 선택할 수 있습니다. 영상은 앞의 30초까지 저장되며, 영상 길이만큼 시간이 걸립니다','image/*,video/*'],['url','유튜브 영상','text','선택. 긴 영상은 유튜브 주소를 붙여넣으십시오. 갤러리에 미리보기로 표시되고 이 사이트에서 바로 재생됩니다'],['cap','설명','text','선택']],{},async(o,p)=>{const u=yt(o.url);if(o.url&&!u)say('유튜브 주소를 확인해주십시오');if(!u&&!o.fs.length)say('사진이나 영상을 선택하거나 유튜브 주소를 입력해주십시오');const sv=x=>rpc('doc_save',{p_col:'media',p_id:nid(),p_data:{cap:o.cap,albumId:id,at:Date.now(),...x}});
 if(u){await sv({kind:'video',url:'https://youtu.be/'+u});$('#f_url').value='';$('#ytp').innerHTML=''}await sendAll(o.fs,'doc',p,({file,vid})=>sv({file,...(vid?{kind:'video',vid}:{kind:'image'})}))},null,'올리기');
 const e=$('#f_url');e.type='url';e.placeholder='https://youtu.be/...';e.insertAdjacentHTML('afterend','<div id="ytp"></div>');e.oninput=()=>{const u=yt(e.value.trim());$('#ytp').innerHTML=u?`<img src="https://i.ytimg.com/vi/${u}/hqdefault.jpg" alt="유튜브 영상 미리보기">${ic('play')}`:''}},
+pe(b,id){const p=id?posts().find(x=>x.id===id):{cat:S.bc==='전체'?'자유':S.bc};
+form(id?'글 수정':'글쓰기',[['cat','분류','sel','',[...new Set([...cats(),...(p.cat?[p.cat]:[])])].map(c=>[c,c])],['title','제목','text','','',1],['text','내용','tall','','',1],...(may('pimg')||un()?[['img','사진','file','선택']]:[])],p,async o=>{if(!('img' in o)&&p.img)o.img=p.img;S.po=await act('post_save',{p_id:id||null,p_cat:o.cat,p_title:o.title,p_text:o.text,p_img:o.img||null});if(p.img&&o.img&&p.img.id!==o.img.id)await rmFiles(own(p));later()},null,id?'저장':'올리기','board/'+S.uid)},
 sup(b,id){const P=may('photo'),W=may('video'),w=P&&W?'사진 · 영상':W?'영상':'사진';form(w+' 올리기',[['fs',w,'files',[P&&'사진은 한 번에 10장, 하루에 20장까지 올릴 수 있습니다',W&&'영상은 하루에 5개까지, 앞의 30초가 저장됩니다. 영상 길이만큼 시간이 걸리니 화면을 닫지 마십시오'].filter(Boolean).join('. '),[P&&'image/*',W&&'video/*'].filter(Boolean).join(','),1],['cap','설명','text',`선택. ${P&&W?'사진과 영상':w}에 나온 친구의 허락을 받고 올려주십시오. 올린 사람의 이름이 함께 표시됩니다`]],{},async(o,p)=>{if(o.fs.length>10)say('한 번에 10개까지 올릴 수 있습니다');if(!W&&o.fs.some(isVid))say('현재 영상은 올릴 수 없습니다');if(!P&&o.fs.some(f=>!isVid(f)))say('현재 영상만 올릴 수 있습니다');
 try{await sendAll(o.fs,'board/'+S.uid,p,x=>rpc(x.vid?'video_add':'photo_add',{p_album:id,p_img:x.file,p_cap:o.cap}))}catch(e){if(e&&e.say)throw e;say('더 올릴 수 없습니다. 하루에 올릴 수 있는 수를 넘었거나, 과대단이 올리기를 차단했습니다')}},null,'올리기')},
 async mydel(b){if(!sure(b))return;const m=d.media.find(x=>x.id===b.dataset.v);await act('photo_del',{p_id:m.id});await rmFiles(paths(m));$('#lb').close();toast('삭제했습니다')},
