@@ -1,5 +1,7 @@
 /* 다른 사이트가 이 화면을 몰래 끼워 넣어 누르게 만드는 것을 막음 */
 if(self!==top){document.documentElement.textContent='';throw new Error('framed')}
+/* 글꼴은 화면을 먼저 보여준 뒤에 받음. 와이파이가 글꼴 주소를 막아도 화면은 바로 나오고 기기 글꼴로 보임 */
+for(const h of['https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css','https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap']){const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.append(l)}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
