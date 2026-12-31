@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="日本語科">
 <style>
 html{-webkit-tap-highlight-color:transparent}
+/* 두 손가락 확대와 두 번 눌러 확대는 막음. 사진은 사진 보기(#lb)에서 확대함 */
+html,body{touch-action:pan-x pan-y}
 /* 글자 선택: 복사할 만한 내용만 선택되고 제목, 버튼, 메뉴는 선택되지 않음 */
 body{-webkit-user-select:none;user-select:none}input,textarea,.pre,.art h2,.ln,.tl li,.pld p,.who,.bu,tbody td,#ft div b,.login .num,.cpy{-webkit-user-select:text;user-select:text}td button,td label,.pre button{-webkit-user-select:none;user-select:none}td .nmb{-webkit-user-select:text;user-select:text}.all{-webkit-user-select:all;user-select:all}@media(hover:none){a:active,button:active{opacity:.6}}
 :root{color-scheme:light dark;
@@ -170,6 +172,7 @@ dialog{border:0;border-radius:28px;padding:0;width:min(560px,94vw);max-width:non
 #dl.full{width:100vw;height:100dvh;max-height:none;border-radius:0}#dl.full .in{max-height:none;height:100%;padding:40px max(24px,12vw)}#dl.full .ln q{font-size:clamp(27px,5.4vw,46px)}#dl.full .ln span{font-size:clamp(19px,3vw,26px)}#dl.full .ln small{font-size:18px}
 #lb{width:100vw;height:100dvh;max-height:none;background:#000;border-radius:0;color:#fff}
 #lb .tr{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#lb figure{flex:0 0 100%;scroll-snap-align:center;margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 12px 24px}#lb figure img,#lb figure video{max-width:100%;max-height:calc(100% - 50px);object-fit:contain}
+#lb figure img{position:relative;z-index:1;-webkit-user-drag:none;-webkit-touch-callout:default}#lb .cx,#lb figcaption{transition:opacity .24s}#lb.zm .tr{overflow:hidden}#lb.zm figure img{cursor:grab}#lb.zm .cx:not([data-a=lx]),#lb.zm figcaption{opacity:0;pointer-events:none}.zi{display:block;max-width:100%}.zi img{display:block}
 #lb .cx{position:absolute;z-index:2;width:46px;height:46px;border-radius:50%;background:#fff2;display:grid;place-items:center}
 #toast{position:fixed;inset:auto 0 max(34px,calc(env(safe-area-inset-bottom) + 14px));margin:0 auto;transform:translateY(12px);background:var(--ink);color:var(--bg);padding:13px 24px;border-radius:26px;font-size:15px;opacity:0;transition:.2s;pointer-events:none;z-index:99;width:max-content;max-width:90vw}#toast.on{opacity:1;transform:none}
 footer{background:var(--soft)}footer .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-block:44px}
@@ -269,6 +272,6 @@ a.pl{display:flex;gap:16px;align-items:center;padding:26px 4px;text-decoration:n
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=ae24b5f1"></script>
+<script src="app.js?v=731c4388"></script>
 </body>
 </html>
