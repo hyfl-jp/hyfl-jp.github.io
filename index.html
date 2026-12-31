@@ -12,7 +12,9 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="日本語科">
 <style>
-html{-webkit-tap-highlight-color:transparent}@media(hover:none){a:active,button:active{opacity:.6}}
+html{-webkit-tap-highlight-color:transparent}
+/* 글자 선택: 복사할 만한 내용만 선택되고 제목, 버튼, 메뉴는 선택되지 않음 */
+body{-webkit-user-select:none;user-select:none}input,textarea,.pre,.art h2,.ln,.tl li,.pl p,.who,.bu,tbody td,#ft div b,.login .num,.cpy{-webkit-user-select:text;user-select:text}td button,td label,.pre button{-webkit-user-select:none;user-select:none}td .nmb{-webkit-user-select:text;user-select:text}.all{-webkit-user-select:all;user-select:all}@media(hover:none){a:active,button:active{opacity:.6}}
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);
 --line:light-dark(#e2e2e6,#2c2c2e);--soft:light-dark(#f5f5f7,#161617);
@@ -171,7 +173,7 @@ dialog{border:0;border-radius:28px;padding:0;width:min(560px,94vw);max-width:non
 #lb .cx{position:absolute;z-index:2;width:46px;height:46px;border-radius:50%;background:#fff2;display:grid;place-items:center}
 #toast{position:fixed;inset:auto 0 max(34px,calc(env(safe-area-inset-bottom) + 14px));margin:0 auto;transform:translateY(12px);background:var(--ink);color:var(--bg);padding:13px 24px;border-radius:26px;font-size:15px;opacity:0;transition:.2s;pointer-events:none;z-index:99;width:max-content;max-width:90vw}#toast.on{opacity:1;transform:none}
 footer{background:var(--soft)}footer .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-block:44px}
-footer .w>*{text-decoration:none}footer span{display:block;font-size:13px;color:var(--mut)}footer b{font:600 17px/1.6 var(--ser);user-select:text}
+footer .w>*{text-decoration:none}footer span{display:block;font-size:13px;color:var(--mut)}footer b{font:600 17px/1.6 var(--ser)}
 footer .jpf{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-top:20px;border-top:1px solid var(--line)}
 @media(max-width:600px){footer .w{grid-template-columns:minmax(0,1fr)}}
 .eye{border:0!important;justify-content:flex-start!important;margin-top:0!important;font-weight:400!important}.cd{margin-top:12px;text-align:left}.cd summary{width:100%;min-height:52px;list-style:none;cursor:pointer}.cd summary::-webkit-details-marker{display:none}.cd form{margin:6px 0 10px}.cd.k{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.cd.k summary{min-height:44px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;font-size:14px;color:var(--mut)}.cd.k summary b{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
@@ -257,6 +259,6 @@ dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=050c4584"></script>
+<script src="app.js?v=110edb77"></script>
 </body>
 </html>
