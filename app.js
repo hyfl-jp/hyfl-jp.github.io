@@ -66,7 +66,274 @@ const pick=()=>!!(S.r&&S.r.an&&S.r.an.pick),segH=(r,a='')=>`<span>표시 이름<
 /* 글 하나에서 댓글이 익명인지. 새 서버에서는 익명 분류에 있는 예전 글의 댓글도 익명 */
 const v12=()=>!!(S.r&&S.r.an&&'pick' in S.r.an),canon=()=>v12()&&Array.isArray(site().canon)?site().canon.filter(c=>cats().includes(c)):null,cAn=p=>!!p&&(canon()?canon().includes(p.cat):!!p.nick||v12()&&anon().includes(p.cat)),flN=()=>isA()&&v12()?+S.r.an.fl||0:0,cRe=p=>pick()&&S.cr===p.id;
 /* 익명 글과 댓글은 서버가 작성자를 보내지 않고 닉네임만 보냄 */
-const wh=x=>x.nick?`<span lang="ja">${esc(x.nick)}</span>${x.by===S.uid?' (나)':''}`:who(mem(x.by)),anon=()=>S.r&&S.r.an?(site().anon||[]).filter(c=>cats().includes(c)):[];
+/* 익명 닉네임: 단어, 뜻, 그림. 사이트/설정/닉네임단어.txt 에서 고침 */
+const NKW=new Map(`桜|벚꽃|🌸
+夜桜|밤 벚꽃|🌸
+花見|꽃구경|🌸
+花吹雪|꽃보라|🌸
+梅|매화|🌸
+椿|동백꽃|🌺
+藤|등나무꽃|🪻
+菫|제비꽃|🪻
+菊|국화|🌼
+紫陽花|수국|💠
+向日葵|해바라기|🌻
+朝顔|나팔꽃|🌺
+秋桜|코스모스|🌸
+蓮|연꽃|🪷
+薔薇|장미|🌹
+鈴蘭|은방울꽃|💐
+花束|꽃다발|💐
+花火|불꽃놀이|🎆
+線香花火|손에 드는 작은 불꽃|🎇
+若葉|새잎|🌱
+新緑|신록|🌿
+四つ葉|네잎클로버|🍀
+木漏れ日|나뭇잎 사이로 비치는 햇살|🌳
+森|숲|🌲
+竹林|대나무 숲|🎋
+紅葉|단풍|🍁
+銀杏|은행나무|🍂
+落ち葉|낙엽|🍂
+どんぐり|도토리|🌰
+松ぼっくり|솔방울|🌲
+春風|봄바람|🍃
+そよ風|산들바람|🍃
+風鈴|풍경, 바람에 울리는 종|🎐
+風車|바람개비|🎏
+追い風|순풍|⛵
+青空|파란 하늘|☀️
+朝日|아침 해|🌅
+夕日|석양|🌇
+夕焼け|저녁노을|🌇
+朝焼け|아침노을|🌅
+夜明け|새벽녘|🌄
+日向|양지|☀️
+日向ぼっこ|햇볕 쬐기|☀️
+晴れ|맑음|☀️
+快晴|구름 한 점 없는 맑음|🌞
+お日様|해님|🌞
+雲|구름|☁️
+入道雲|뭉게구름|⛅
+雨上がり|비 갠 뒤|🌈
+虹|무지개|🌈
+雨音|빗소리|🌧️
+夕立|여름 소나기|🌦️
+梅雨|장마|☔
+傘|우산|☂️
+雫|물방울|💧
+霧|안개|🌫️
+初雪|첫눈|❄️
+粉雪|가루눈|❄️
+雪だるま|눈사람|⛄
+雪景色|설경|🏔️
+氷|얼음|🧊
+月|달|🌙
+三日月|초승달|🌙
+満月|보름달|🌕
+月見|달구경|🎑
+月明かり|달빛|🌙
+星|별|⭐
+星空|별이 빛나는 하늘|🌌
+流れ星|별똥별|🌠
+天の川|은하수|🌌
+星座|별자리|✨
+宇宙|우주|🪐
+銀河|은하|🌌
+惑星|행성|🪐
+彗星|혜성|☄️
+地球|지구|🌍
+海|바다|🌊
+波|파도|🌊
+波音|파도 소리|🌊
+砂浜|모래사장|🏖️
+貝殻|조개껍데기|🐚
+灯台|등대|🗼
+島|섬|🏝️
+港|항구|⚓
+湖|호수|🏞️
+川|강|🏞️
+滝|폭포|💦
+泉|샘|⛲
+温泉|온천|♨️
+山|산|⛰️
+富士山|후지산|🗻
+春|봄|🌷
+夏|여름|🍉
+秋|가을|🍁
+冬|겨울|⛄
+夏休み|여름방학|🏄
+冬休み|겨울방학|🎿
+春休み|봄방학|🌷
+七夕|칠석|🎋
+お正月|설날|🎍
+祭り|축제|🏮
+縁日|축제날 노점|🏮
+盆踊り|여름 축제 춤|🪭
+提灯|등롱|🏮
+浴衣|유카타|👘
+着物|기모노|👘
+扇子|부채|🪭
+鳥居|신사 입구의 기둥문|⛩️
+お守り|부적|🧿
+招き猫|복고양이|🐱
+折り紙|종이접기|🕊️
+こいのぼり|잉어 깃발|🎏
+けん玉|죽방울 놀이|🪀
+おにぎり|주먹밥|🍙
+お寿司|초밥|🍣
+味噌汁|된장국|🥣
+うどん|우동|🍜
+そば|메밀국수|🍜
+ラーメン|라멘|🍜
+天ぷら|튀김|🍤
+お弁当|도시락|🍱
+焼き芋|군고구마|🍠
+枝豆|풋콩|🫛
+カレー|카레|🍛
+オムライス|오므라이스|🍳
+目玉焼き|달걀 프라이|🍳
+焼きそば|볶음면|🍝
+食パン|식빵|🍞
+メロンパン|멜론빵|🍈
+お団子|경단|🍡
+お餅|떡|🍡
+大福|찹쌀떡|🍡
+どら焼き|팥소를 넣은 팬케이크|🥞
+たい焼き|붕어빵|🐟
+羊羹|양갱|🍫
+煎餅|쌀과자|🍘
+かき氷|빙수|🍧
+綿あめ|솜사탕|🍭
+りんご飴|사과 사탕|🍎
+金平糖|별사탕|🍬
+ソフトクリーム|소프트아이스크림|🍦
+ケーキ|케이크|🍰
+プリン|푸딩|🍮
+ドーナツ|도넛|🍩
+クッキー|쿠키|🍪
+チョコレート|초콜릿|🍫
+飴玉|알사탕|🍬
+蜂蜜|꿀|🍯
+抹茶|말차|🍵
+緑茶|녹차|🍵
+麦茶|보리차|🫖
+紅茶|홍차|☕
+牛乳|우유|🥛
+炭酸水|탄산수|🫧
+ココア|코코아|☕
+珈琲|커피|☕
+苺|딸기|🍓
+林檎|사과|🍎
+蜜柑|귤|🍊
+葡萄|포도|🍇
+西瓜|수박|🍉
+さくらんぼ|체리|🍒
+レモン|레몬|🍋
+桃|복숭아|🍑
+柿|감|🟠
+梨|배|🍐
+音楽|음악|🎵
+歌声|노랫소리|🎤
+鼻歌|콧노래|🎶
+子守唄|자장가|🎶
+太鼓|북|🥁
+笛|피리|🪈
+鈴|방울|🔔
+鐘|종|🔔
+絵本|그림책|📖
+手紙|편지|💌
+日記|일기|📔
+本棚|책장|📚
+図書館|도서관|📚
+辞書|사전|📖
+鉛筆|연필|✏️
+万年筆|만년필|🖋️
+消しゴム|지우개|✏️
+絵の具|물감|🎨
+色鉛筆|색연필|🖍️
+黒板|칠판|🏫
+放課後|방과 후|🎒
+教室|교실|🏫
+窓際|창가|🪟
+昼休み|점심시간|🍱
+部活|동아리 활동|🎾
+文化祭|문화제|🎉
+修学旅行|수학여행|🚌
+時計|시계|⏰
+砂時計|모래시계|⏳
+鍵|열쇠|🔑
+鏡|거울|🪞
+宝箱|보물 상자|🎁
+宝石|보석|💎
+指輪|반지|💍
+硝子|유리|🫙
+ビー玉|유리구슬|🔮
+風船|풍선|🎈
+気球|열기구|🎈
+紙飛行機|종이비행기|🛩️
+しゃぼん玉|비눗방울|🫧
+凧|연|🪁
+地図|지도|🗺️
+旅|여행|🧳
+切符|표|🎫
+電車|전철|🚃
+新幹線|신칸센|🚅
+自転車|자전거|🚲
+飛行機|비행기|✈️
+船|배, 타는 것|🚢
+駅|역|🚉
+橋|다리, 건너는 것|🌉
+坂道|언덕길|🛤️
+近道|지름길|🛤️
+路地裏|골목 안쪽|🏘️
+散歩|산책|👟
+寄り道|딴 길로 새기|🚶
+昼寝|낮잠|💤
+朝寝坊|늦잠|⏰
+夢|꿈|💭
+初夢|새해 첫 꿈|💭
+空想|공상|💭
+魔法|마법|🪄
+奇跡|기적|✨
+秘密|비밀|🤫
+謎|수수께끼|❓
+冒険|모험|🧭
+物語|이야기|📖
+伝説|전설|🐉
+希望|희망|🕯️
+勇気|용기|🦁
+元気|기운, 활기|💪
+笑顔|웃는 얼굴|😊
+幸せ|행복|🍀
+友情|우정|🤝
+約束|약속|🤙
+応援|응원|📣
+挑戦|도전|🚀
+努力|노력|🔥
+情熱|열정|🔥
+自由|자유|🕊️
+平和|평화|🕊️
+感謝|감사|🙏
+思い出|추억|📷
+青春|청춘|🏃
+初恋|첫사랑|💘
+憧れ|동경|🌟
+永遠|영원|♾️
+瞬間|순간|📸
+未来|미래|🚀
+始まり|시작|🎬
+乾杯|건배|🥂
+拍手|박수|👏
+内緒話|귓속말|🤫
+のんびり|느긋하게|🛋️
+わくわく|두근두근 설렘|💓
+きらきら|반짝반짝|✨
+ふわふわ|폭신폭신|☁️
+もふもふ|복슬복슬|🧸
+ぽかぽか|따끈따끈|☀️
+にこにこ|방긋방긋|😊`.split('\n').map(x=>{const[w,m,e]=x.split('|');return[w,[m,e]]})),nkw=n=>NKW.get(String(n||'').replace(/\d+$/,''));
+const wh=x=>x.nick?`<span lang="ja">${esc(x.nick)}</span>${nkw(x.nick)?` <small class="nk">${esc(nkw(x.nick)[0])}</small>`:''}${x.by===S.uid?' (나)':''}`:who(mem(x.by)),anon=()=>S.r&&S.r.an?(site().anon||[]).filter(c=>cats().includes(c)):[];
 const nm=m=>m&&m.name?(m.grade?m.grade+'학년 ':'')+m.name:'알 수 없음';
 const named=()=>d.members,site=()=>d.site.find(x=>x.id==='main')||{};
 const posts=()=>S.r?S.r.posts:[],cms=pid=>S.r.comments.filter(c=>c.post===pid);
@@ -185,7 +452,7 @@ const ANI={'きつね':'🦊','たぬき':'🦝','うさぎ':'🐰','ねこ':'�
 const hue=k=>{let h=0;for(const c of k||'')h=(Math.imul(h,31)+c.codePointAt(0))>>>0;return h%24*15};
 /* 한 글 안에서는 사람마다 색이 겹치지 않게 함. 글쓴이부터 원래 색을 갖고, 비슷한 색이 있으면 다음 색으로 */
 const who1=x=>x.nick||x.by||'',hues=(p,C)=>{const M={};for(const x of[p,...C]){const k=who1(x);if(k in M)continue;const U=Object.values(M),g=U.length<6?45:U.length<11?30:15;let h=hue(k);for(let i=0;i<24&&U.some(u=>Math.min(Math.abs(u-h),360-Math.abs(u-h))<g);i++)h=(h+15)%360;M[k]=h}return x=>M[who1(x)]};
-const av=(x,H)=>{const k=x.nick;if(!k)return `<span class="av nm" style="--h:${H??hue(x.by)}" aria-hidden="true">${esc(((mem(x.by)||{}).name||'?').slice(-2))}</span>`;const h=H??hue(k),b=k.replace(/\d+$/,''),a=ANK.find(n=>b.endsWith(n));return `<span class="av an" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${h} 62% 58%),hsl(${(h+48)%360} 62% 42%))">${a?ANI[a]:'🌸'}</span>`};
+const av=(x,H)=>{const k=x.nick;if(!k)return `<span class="av nm" style="--h:${H??hue(x.by)}" aria-hidden="true">${esc(((mem(x.by)||{}).name||'?').slice(-2))}</span>`;const h=H??hue(k),b=k.replace(/\d+$/,''),a=ANK.find(n=>b.endsWith(n));return `<span class="av an" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${h} 62% 58%),hsl(${(h+48)%360} 62% 42%))">${nkw(k)?nkw(k)[1]:a?ANI[a]:'🌸'}</span>`};
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':m<10080?Math.floor(m/1440)+'일 전':ft(t)};
 const poR=p=>{const c=cms(p.id).length,l=likes(p.id),me1=(me().likes||{})[p.id];return `<article class="po"><button class="pbx" data-a="post:${p.id}"><span class="pfh">${av(p)}<span class="pn"><b>${wh(p)}</b><span class="m">${ago(p.at)} · ${esc(p.cat)}${p.done?' · 해결됨':''}</span></span></span><strong>${esc(p.title)}</strong><span class="ex">${esc(p.text)}</span>${p.img?`<img src="${esc(src(p.img,1))}" alt="첨부 사진">`:''}</button><div class="pa"><button class="${me1?'on':''}" ${may('like')||me1?'':'disabled'} data-a="like:${p.id}" aria-pressed="${!!me1}" aria-label="좋아요 ${l||0}">${ic('heart')}${l||''}</button><button data-a="post:${p.id}" aria-label="댓글 ${c}">${ic('talk')}${c||''}</button></div></article>`};
 /* 쪽지 */
@@ -290,7 +557,7 @@ event:()=>acs(sortE(),e=>{const t=e.tasks||[],f=k=>d[k].filter(x=>x.eventId===e.
 poll:()=>acs([...d.polls].sort((a,b)=>closed(a)-closed(b)||byAt(a,b)),p=>{const c=closed(p),E=elig(p),n=S.r.voted[p.id]||0;return ac('poll',p.id,p.q,`${tag(c?'마감':'진행 중',c?'':'r')} ${n}/${E.length}명 참여`,()=>{const ta=S.r.tally[p.id]||{},pk=(S.r.picks||{})[p.id];return `<p class="m">대상: ${tgt(p)}${p.only?` (${nms(E)})`:''}<br>${p.closesAt?ftl(p.closesAt)+' 마감':'마감 없음'}, ${p.named?'누가 골랐는지 보이는 투표':'비밀 투표'}, 결과는 ${p.show==='always'?'항상 공개':p.show==='end'?'마감 뒤 공개':'투표한 학생에게 공개'}</p>${n&&!Object.keys(ta).length?`<p>${p.options.map(esc).join(', ')}</p>`:p.options.map(o=>pb(o,ta[o]||0,n,'표')+(pk?`<p class="m">${nms(d.members.filter(m=>pk[m.id]===o))}</p>`:'')).join('')}<p class="m" style="margin-top:14px">${seeV(p)?`아직 투표 안 함: ${nms(notYet('votes',p.id).filter(m=>can(p,m)))}`:'비밀 투표라서 참여한 이름은 보이지 않습니다. 안 한 학생을 알아야 하면 다음에는 결과 공개를 "마감된 뒤에"로 만들어주십시오.'}</p>${Object.keys(ta).length||!n?'':'<p class="m">득표수는 마감한 뒤에 볼 수 있습니다.</p>'}<div class="row">${bt('ed:poll:'+p.id,'수정')}${c?'':psB('poll',p.id)}${c&&!p.named&&n?'':bt('pclose:'+p.id,c?'다시 열기':'지금 마감')}${bt('csv:poll:'+p.id,'엑셀용 파일')}${bt('preset:'+p.id,'표 모두 지우기','lnk')}${rmB('polls',p.id)}</div>`})},'투표가 아직 없습니다'),
 sport:()=>acs([...d.sports].sort((a,b)=>String(a.eventId).localeCompare(String(b.eventId))),s=>{const n=S.r.entries.filter(e=>e.s===s.id).length,t=(s.slots||[]).reduce((a,l)=>a+l.n,0);return ac('sport',s.id,s.name,`${esc(evn(s.eventId))} ${n}/${t}명`,()=>`${s.note?`<p class="m">${esc(s.note)}</p>`:''}${(s.slots||[]).map(l=>{const w=inS(s.id,l.label);return pb(l.label,w.length,l.n,'/'+l.n)+`<div class="row nx">${w.map(m=>`<button class="b s" data-a="sout:${s.id}" data-v="${esc(m.id)}" aria-label="${esc(nm(m))} 빼기">${esc(nm(m))}${ic('x')}</button>`).join('')||'<span class="m">아직 없음</span>'}</div>`}).join('')}<form class="row af" data-f="sin:${s.id}"><select id="as_m" aria-label="학생" required><option value="">학생 고르기</option>${d.members.map(m=>`<option value="${m.id}">${esc(m.no+' '+m.name)}</option>`).join('')}</select><select id="as_l" aria-label="자리">${(s.slots||[]).map(l=>`<option>${esc(l.label)}</option>`).join('')}</select><button class="b p">명단에 넣기</button></form><div class="row">${bt('ed:sport:'+s.id,'종목 수정')}${psB('sport',s.id)}${bt('csv:sport:'+s.id,'엑셀용 파일')}${rmB('sports',s.id)}</div>`)},'종목이 아직 없습니다'),
 song:()=>acs([...d.songs].sort(byO),g=>ac('song',g.id,g.title,`${cnt('songs',g.id)}/${d.members.length}명 외움`,()=>`<p class="m">${esc(evn(g.eventId))} ${esc(g.memo||'')}</p>${pb('외운 학생',cnt('songs',g.id),d.members.length,'명')}<p class="m">아직 외우는 중: ${nms(notYet('songs',g.id))}</p>${g.lyrics?`<div class="sm">${lyr(g.lyrics)}</div>`:'<p>아직 가사가 없습니다</p>'}<div class="row">${bt('ed:song:'+g.id,'수정')}${psB('song',g.id)}${bt(`mv:songs:${g.id}:-1`,'위로')}${bt(`mv:songs:${g.id}:1`,'아래로')}${rmB('songs',g.id)}</div>`),'응원가가 아직 없습니다'),
-post:()=>flB()+(posts().length?fl('제목, 내용, 이름으로 찾기')+acs(posts(),p=>{const C=cms(p.id),w=p.nick||nm(mem(p.by));return ac('post',p.id,p.title,`${esc(w)}, ${ft(p.at)}`,()=>`<p class="m">${esc(p.cat)}, 좋아요 ${likes(p.id)}, 댓글 ${C.length}</p><div class="pre">${esc(p.text)}</div>${p.img?`<img src="${esc(src(p.img))}" alt="첨부 사진" style="max-width:min(100%,360px);border-radius:6px">`:''}${C.map(c=>`<div class="cm"><div class="row"><b>${wh(c)}</b><span class="m num">${ftl(c.at)}</span><span class="sp"></span>${bt('cdel:'+c.id,'댓글 삭제','lnk')}</div><p class="pre">${esc(c.text)}</p></div>`).join('')}<div class="row">${bt('pdone:'+p.id,p.done?'해결됨 풀기':'해결됨으로 표시')}${mem(p.by)?bt('mem:'+p.by,'작성한 학생 관리'):''}${bt('pdel:'+p.id,'글 삭제','lnk')}</div>`,w+' '+p.text)},''):no('게시글이 아직 없습니다')),
+post:()=>flB()+(posts().length?fl('제목, 내용, 이름으로 찾기')+acs(posts(),p=>{const C=cms(p.id),w=p.nick?p.nick+(nkw(p.nick)?' '+nkw(p.nick)[0]:''):nm(mem(p.by));return ac('post',p.id,p.title,`${esc(w)}, ${ft(p.at)}`,()=>`<p class="m">${esc(p.cat)}, 좋아요 ${likes(p.id)}, 댓글 ${C.length}</p><div class="pre">${esc(p.text)}</div>${p.img?`<img src="${esc(src(p.img))}" alt="첨부 사진" style="max-width:min(100%,360px);border-radius:6px">`:''}${C.map(c=>`<div class="cm"><div class="row"><b>${wh(c)}</b><span class="m num">${ftl(c.at)}</span><span class="sp"></span>${bt('cdel:'+c.id,'댓글 삭제','lnk')}</div><p class="pre">${esc(c.text)}</p></div>`).join('')}<div class="row">${bt('pdone:'+p.id,p.done?'해결됨 풀기':'해결됨으로 표시')}${mem(p.by)?bt('mem:'+p.by,'작성한 학생 관리'):''}${bt('pdel:'+p.id,'글 삭제','lnk')}</div>`,w+' '+p.text)},''):no('게시글이 아직 없습니다')),
 gallery:()=>acs(albs(),a=>{const L=inA(a.id);return ac('gallery',a.id,a.name,[yDay(a),L.length+'개'].filter(Boolean).join(' · '),()=>`${L.length?`<div class="mg">${L.map((x,i)=>`<div><button data-a="lb:${a.id}:${i}" aria-label="크게 보기">${thI(x)}</button><p class="m">${esc(x.cap||(x.kind==='video'?'영상':'설명 없음'))}${x.by?`<br>${who(mem(x.by))}`:''}</p><div class="row">${bt('ed:media:'+x.id,'수정','lnk')}${rmB('media',x.id)}</div></div>`).join('')}</div>`:'<p class="m">아직 비어 있습니다</p>'}<div class="row">${a.id==='_'?'':bt('up:'+a.id,'사진 · 영상 올리기','b p s')+bt('ed:album:'+a.id,'앨범 수정')+psB('album',a.id)+bt('vw:'+a.id,'보이는 화면')+(L.length>1?bt('ord:'+a.id,'사진 순서'):'')+rmB('albums',a.id)}</div>`)},'앨범이 아직 없습니다'),
 inbox:()=>box(allT(),'s'),
 duty:()=>d.duty.length?`<div class="g">${[...d.duty].sort(byO).map(x=>{const t=x.tasks||[];return `<div class="c dt"><div class="hd"><h3>${esc(x.name)}</h3><span class="m num">${t.filter(z=>z.done).length}/${t.length}</span></div>${t.map((z,j)=>`<label class="tk ${z.done?'d':''}"><input type="checkbox" ${z.done?'checked':''} data-a="dtk:${x.id}:${j}"><span>${esc(z.label)}</span></label>`).join('')}<div class="row">${bt('ed:duty:'+x.id,'수정','lnk')}${rmB('duty',x.id)}</div></div>`}).join('')}</div>`:no('등록된 체크리스트가 없습니다'),
@@ -499,9 +766,12 @@ const barL=()=>$$('#v .op i,#v .pg i').map((x,i)=>{const b=x.closest('[data-v]')
 /* 그리기: 입력 중에는 미루고, 쓰던 글은 보존 */
 /* 같은 메뉴 안의 다른 화면: 글 보기, 앨범 보기 */
 const subV=()=>{const r=route();return r==='board'&&posts().some(p=>p.id===S.po)?':'+S.po:r==='gallery'&&albs().some(a=>a.id===S.al)?':'+S.al:(r==='events'?d.events:r==='pledge'?d.pledges:[]).some(x=>x.id===subI())?':'+subI():''};
+/* 지나온 화면은 지우지 않고 보관했다가, 뒤로 가면 그대로 다시 꺼냄(사진을 다시 불러오지 않고 아이폰이 보여주는 이전 화면과 똑같음). 로그인 화면과 관리자 화면은 보관하지 않음 */
+const KV=new Map();let CI=-1;
+const keep=v=>{if(CI<0||!S.r||/^(login|setpw)|!/.test(PK))return;v.querySelectorAll('input[type=password]').forEach(x=>x.value='');KV.delete(CI);KV.set(CI,{k:PK,n:[...v.childNodes]});if(KV.size>8)KV.delete(KV.keys().next().value)};
 function render(){{const q=route(),x=subI()||null;if(q==='board'){if(S.po!==x)S.cr='';S.po=x}else if(q==='gallery')S.al=x}S.admin=un()&&route()==='admin';document.body.classList.toggle('adm',S.admin);const a=document.activeElement,v=$('#v');if(a&&v.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'){S.dirty=true;return}S.dirty=false;
 const np=S.r&&S.r.me.pw===false,ky=np?'setpw':S.r?route()+(S.admin?'!':'')+subV():'login'+((S.st||{}).state||'');if(PK&&ky!==PK&&!still())return page(S.admin?'adm':'page');
-const k=a&&v.contains(a)&&a.dataset?[a.dataset.a,a.dataset.v]:null;chrome();const same=ky===PK&&!PG,B=ky===PK?new Map(barL().map(([k,x])=>[k,x.style.width])):0;if(ky!==PK){PK=ky;T0=PG>1?-1e6:performance.now()}{const h=V[np?'setpw':S.r?route():'login']();if(same)morph(v,h);else{v.innerHTML=h;hS(v)}}
+const k=a&&v.contains(a)&&a.dataset?[a.dataset.a,a.dataset.v]:null;chrome();const same=ky===PK&&!PG,B=ky===PK?new Map(barL().map(([k,x])=>[k,x.style.width])):0;if(ky!==PK){if(PK)keep(v);PK=ky;T0=PG>1?-1e6:performance.now()}{const h=V[np?'setpw':S.r?route():'login']();const o=!same&&KV.get(HI);if(same)morph(v,h);else if(o&&o.k===ky){v.replaceChildren(...o.n);Q++;try{morph(v,h)}finally{Q--}}else{v.innerHTML=h;hS(v)}KV.delete(HI);CI=HI}
 FX();for(const id in S.draft){const e=document.getElementById(id);if(e)e.value=S.draft[id]}filt();const on=$('.as nav .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-110;
 if(k&&k[0]&&!v.contains(document.activeElement)){const e=$$('#v [data-a]').find(x=>x.dataset.a===k[0]&&x.dataset.v===k[1]);if(e)e.focus({preventScroll:true})}
 if(B&&!RM.matches)barL().forEach(([k,x])=>{const o=B.get(k)||'0%',w=x.style.width;if(o!==w)x.animate([{width:o},{width:w}],{duration:900,easing:OUT})});HB.mount();PF.all();hmF();TW.mount();rise();intro()}
@@ -523,7 +793,7 @@ gallery:()=>[['앨범 바로가기',albs().slice(0,8).map(a=>`<a href="#gallery"
 pledge:()=>[['공약 바로가기',[...d.pledges].sort(byO).slice(0,8).map(p=>`<a href="#pledge/${esc(p.id)}">${esc(p.title)}</a>`)]]};
 const subs=k=>{const f=FM[k]&&FM[k]().filter(g=>g[1].length);return f&&f.length?f:null};
 const flyH=(k,t,f)=>`<div class="l"><a class="all1" href="#${k}"${k==='gallery'?' data-a="alb:"':k==='board'?' data-a="bc:전체"':''}>${t} 전체 보기</a></div>${f.map(([h,L])=>`<div class="s"><p>${h}</p>${L.join('')}</div>`).join('')}`;
-const CM=matchMedia('(max-width:833px),(pointer:coarse)');let NV=0;const shut2=()=>requestAnimationFrame(()=>requestAnimationFrame(flyC));
+const CM=matchMedia('(max-width:833px),(pointer:coarse)');const shut2=()=>requestAnimationFrame(()=>requestAnimationFrame(flyC));
 const flyC=()=>{clearTimeout(ft0);HD.classList.remove('fo','sub');if(!CM.matches)FL.style.height=0;FL.dataset.k='';const h=$('#ham');if(h)h.setAttribute('aria-expanded','false');document.documentElement.style.overflow=''};
 const flyO=(k,h,px)=>{HD.classList.add('fo');if(FL.dataset.k!==k){FL.dataset.k=k;FL.innerHTML=`<div class="fg">${h}</div>`}FL.style.height=px||FL.firstChild.offsetHeight+'px'};
 HD.addEventListener('pointerover',e=>{const a=e.target.closest('#tabs a');if(!a||e.pointerType!=='mouse')return;clearTimeout(ft0);const k=a.hash.slice(1);ft0=setTimeout(()=>{const f=subs(k);if(!f)return flyC();flyO(k,flyH(k,a.textContent,f))},HD.classList.contains('fo')?60:140)});
@@ -532,20 +802,22 @@ HD.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&FL.dataset.k!
 const flyM=(k,w)=>{const o=h=>{flyO(k?'m:'+k:'m',h,`calc(100dvh - ${HD.offsetHeight}px)`);HD.classList.toggle('sub',!!k);FL.scrollTop=0;FL.firstChild.className='fg mm '+(w||'');FL.style.overflow='auto';document.documentElement.style.overflow='hidden';$('#ham').setAttribute('aria-expanded','true')};
 if(!k)return o(`<div class="l">${[...navs(),['me','내 정보'],...(isA()?[['admin','관리자']]:[])].map(n=>subs(n[0])?`<button data-sub="${n[0]}">${n[1]}</button>`:`<a href="#${n[0]}">${n[1]}</a>`).join('')}</div>`);
 o(flyH(k,(navs().find(n=>n[0]===k)||[])[1]||'',subs(k)||[]))};
-HD.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(e.target.closest('#ham'))HD.classList.contains('fo')?flyC():flyM('','');else if(e.target.closest('#bk'))flyM('','bw');else if(b)flyM(b.dataset.sub,'fw');else{const a=e.target.closest('a');if(!a)return;if(!cov())flyC();else if(a.hash&&a.hash!==location.hash){NV=1;setTimeout(()=>{if(NV){NV=0;flyC()}},600)}else shut2()}});
+HD.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(e.target.closest('#ham'))HD.classList.contains('fo')?flyC():flyM('','');else if(e.target.closest('#bk'))flyM('','bw');else if(b)flyM(b.dataset.sub,'fw');else{const a=e.target.closest('a');if(!a)return;if(!cov())flyC();else if(a.hash&&a.hash!==location.hash){if(e.metaKey||e.ctrlKey)return;e.preventDefault();nav(a.hash)}else shut2()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')flyC()});CM.addEventListener('change',()=>{flyC();FL.style.height=0});
 /* 방문 기록: 화면마다 번호를 붙여서, 뒤로 갈 때 보던 위치로 돌아감. 밀어서 넘기는 효과는 기기가 이미 보여주므로 여기서는 바로 바꿈 */
 const NH=(()=>{try{const x=JSON.parse(sessionStorage.getItem('nav'));if(Array.isArray(x.h)&&Array.isArray(x.y))return x}catch{}return{h:[],y:[]}})(),nSv=()=>{try{sessionStorage.setItem('nav',JSON.stringify(NH))}catch{}};
 let HI=history.state&&Number.isInteger(history.state.i)?history.state.i:NH.h.length,LH=location.hash,UPA=0;NH.h[HI]=LH;history.replaceState({...history.state,i:HI},'');nSv();
-const nAdd=()=>{NH.y[HI]=scrollY;HI++;NH.h.length=NH.y.length=HI;NH.h[HI]=location.hash;nSv()},goUp=(h,a=1)=>{if(NH.h[HI-1]===h){UPA=a;history.back()}else location.hash=h};
+const nAdd=()=>{NH.y[HI]=scrollY;HI++;NH.h.length=NH.y.length=HI;NH.h[HI]=location.hash;for(const k of[...KV.keys()])if(k>=HI)KV.delete(k);nSv()},goUp=(h,a=1)=>{if(NH.h[HI-1]===h){UPA=a;history.back()}else location.hash=h};
+/* 메뉴나 창이 열린 채로 이동하면 아이폰이 그 모습을 이전 화면으로 저장해서 밀 때 메뉴가 보임. 그래서 먼저 닫고 화면에 그려진 다음 이동함 */
+let GO='';const nav=h=>{h='#'+h.replace(/^#/,'');if(GO){GO=h;return}if(document.hidden||!cov()&&!dl.open){location.hash=h;return}GO=h;const c=document.documentElement.classList;c.add('cut');flyC();if(dl.open)dl.close();const f=()=>{const g=GO;GO='';if(g)location.hash=g;setTimeout(()=>c.remove('cut'),60)};requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(f,20)))};
 const leaveUi=()=>{delete S.draft.flt;if(document.activeElement)document.activeElement.blur();if(dl.open)dl.close()};
-const jump=y=>{if(VT&&document.documentElement.dataset.vt)VT.skipTransition();flyC();NV=0;PG=2;try{render()}finally{PG=0}let n=0;const f=()=>{scrollTo(0,y);if(Math.abs(scrollY-y)>2&&n++<20&&!tch)requestAnimationFrame(f)};let tch=0;addEventListener('touchstart',()=>tch=1,{once:true,passive:true});f();rise()};
+const jump=y=>{if(VT&&document.documentElement.dataset.vt)VT.skipTransition();flyC();PG=2;try{render()}finally{PG=0}let n=0;const f=()=>{scrollTo(0,y);if(Math.abs(scrollY-y)>2&&n++<20&&!tch)requestAnimationFrame(f)};let tch=0;addEventListener('touchstart',()=>tch=1,{once:true,passive:true});f();rise()};
 addEventListener('popstate',()=>{const st=history.state;if(!st||!Number.isInteger(st.i)||st.i===HI)return;const a=UPA,h=location.hash;UPA=0;if(!(NH.h[HI]===h&&lb.open))NH.y[HI]=scrollY;HI=st.i;nSv();if(lb.open)lb.close();if(h===LH)return;LH=h;NH.h[HI]=h;for(const k of['#ask','#ul'])if($(k).open)$(k).close();leaveUi();const y=NH.y[HI]||0;if(a)page('back',y);else jump(y)});
 addEventListener('pagehide',()=>{NH.y[HI]=scrollY;nSv();history.scrollRestoration='auto'});addEventListener('pageshow',()=>{history.scrollRestoration='manual'});
 document.addEventListener('click',e=>{const a=e.target.closest('a.bkl');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();goUp(a.hash)}});
 /* 분류를 고르지 않고 게시판으로 들어가면 전체를 보여줌 */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#board"]');if(a&&!/^bc:/.test(a.dataset.a||'')&&S.bc!=='전체'){S.bc='전체';if(location.hash==='#board')render()}},true);
-addEventListener('hashchange',()=>{const h=location.hash;if(h===LH)return;const o=LH.slice(1).split('/'),n=h.slice(1).split('/'),two=/^(events|pledge|board|gallery)$/.test(n[0])&&o[0]===n[0]&&!!o[1]!==!!n[1];nAdd();LH=h;history.replaceState({i:HI},'');leaveUi();if(two)page(n[1]?'fwd':'back');else page(S.admin&&route()==='admin'?'adm':'page');if(NV){NV=0;shut2()}});
+addEventListener('hashchange',()=>{const h=location.hash;if(h===LH)return;const o=LH.slice(1).split('/'),n=h.slice(1).split('/'),two=/^(events|pledge|board|gallery)$/.test(n[0])&&o[0]===n[0]&&!!o[1]!==!!n[1];nAdd();LH=h;history.replaceState({i:HI},'');leaveUi();if(two)page(n[1]?'fwd':'back');else page(S.admin&&route()==='admin'?'adm':'page')});
 
 /* 창과 입력 폼 */
 const dl=$('#dl');let dT=0;function open(h,full){const D=$('#di'),was=dl.open,tt=x=>(/<h3[^>]*>(.*?)<\/h3>/.exec(x)||[])[1];if(was&&tt(h)&&D.dataset.t===tt(h))morph(D,h);else{const a=dl.offsetHeight;D.innerHTML=h;dl.classList.toggle('full',!!full);dT=performance.now();if(!was)dl.showModal();else if(!RM.matches){const b=dl.offsetHeight;if(!full&&Math.abs(a-b)>2)mvA(dl,[{height:a+'px'},{height:b+'px'}],460);D.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease'})}}D.dataset.t=tt(h)||'';D.scrollTop=0}
@@ -609,7 +881,7 @@ duty:x=>[[['name','제목','text','예: 체육대회','',1],['tk','할 일','tal
 answer:x=>[[['q','질문','text','','',1],['a','답변','area','','',1]],x,o=>o]};
 function codes(L){const ok=L.filter(x=>x.code),ex=L.filter(x=>!x.code);$('#pr').innerHTML=ok.map(x=>`<div>${esc(x.no)} ${esc(x.name)}<b>${esc(x.code)}</b>${esc(location.host)}</div>`).join('');
 open(`<h3 style="font-size:24px">개인 코드</h3><p style="margin-top:10px">이 창을 닫으면 다시 볼 수 없습니다. 단톡방에 한꺼번에 올리지 말고 한 명씩 전해주십시오. 학생은 로그인 화면 아래쪽의 "개인 코드 등록"에서 이 코드를 입력하고 비밀번호를 설정합니다. 설정한 후에는 이 코드를 사용할 수 없습니다.</p>${ex.length?`<p class="m" style="margin-top:8px">이미 있는 학번이라 건너뜀: ${ex.map(x=>esc(x.no)).join(', ')}</p>`:''}<textarea id="rt" readonly aria-label="개인 코드 목록" style="min-height:240px;margin:16px 0;font-family:ui-monospace,monospace">${ok.map(x=>esc(x.no+'  '+x.name+'  '+x.code)).join('\n')}</textarea><div class="row"><button class="b p" data-a="prt">잘라서 나눠줄 종이 인쇄</button><button class="b" data-a="cp">복사</button><button class="b" data-x>닫기</button></div>`)}
-function edit(t,id,pre){const[c,l]=G[t],x=d[c].find(z=>z.id===id)||pre||{},[F,i,fn]=ED[t](x),nt=!id&&psK()&&/^(notice|poll|event|sport|song|album)$/.test(t);form(l+(id?' 수정':' 추가'),nt?[...F,['ntf','휴대폰 알림 보내기','check',t==='poll'?'투표 대상자에게만 전송됩니다':''],['pm','알림 내용','text','비워두면 설정한 문구로 전송됩니다']]:F,nt?{...i,ntf:nk(t).on}:i,async o=>{const n=id||nid(),{ntf,pm,...oo}=nt?o:{...o};await put(c+'/'+n,{...x,...fn(oo),...(nt?{push:!!ntf,...(ntf&&pm?{pm:pm.slice(0,140)}:{})}:{}),at:x.at||Date.now()});if(t==='album'&&!id&&route()==='gallery')location.hash='gallery/'+n;if(t==='event'){S.ev=n;if(!id&&route()==='events')location.hash='events/'+n}if(t==='pledge'&&!id&&route()==='pledge')location.hash='pledge/'+n;if(G[t]&&t!=='media')S.ao=({album:'gallery',answer:'faq'}[t]||t)+':'+n;if(t==='song')S.sng=n;later()},id&&Object.assign(()=>del(c+'/'+id),{m:DM[c]}))}
+function edit(t,id,pre){const[c,l]=G[t],x=d[c].find(z=>z.id===id)||pre||{},[F,i,fn]=ED[t](x),nt=!id&&psK()&&/^(notice|poll|event|sport|song|album)$/.test(t);form(l+(id?' 수정':' 추가'),nt?[...F,['ntf','휴대폰 알림 보내기','check',t==='poll'?'투표 대상자에게만 전송됩니다':''],['pm','알림 내용','text','비워두면 설정한 문구로 전송됩니다']]:F,nt?{...i,ntf:nk(t).on}:i,async o=>{const n=id||nid(),{ntf,pm,...oo}=nt?o:{...o};await put(c+'/'+n,{...x,...fn(oo),...(nt?{push:!!ntf,...(ntf&&pm?{pm:pm.slice(0,140)}:{})}:{}),at:x.at||Date.now()});if(t==='event')S.ev=n;if(G[t]&&t!=='media')S.ao=({album:'gallery',answer:'faq'}[t]||t)+':'+n;if(t==='song')S.sng=n;later()},id&&Object.assign(()=>del(c+'/'+id),{m:DM[c]}))}
 /* 배경 화면: 기본 그림 네 개와 과대단이 등록한 사진 중에서 고름. 여러 개면 들어올 때마다 바뀜 */
 const bgO=()=>{const x=site(),b=x.bg,ph=b?b.ph||[]:x.img?[{id:'m0',img:x.img,fx:.5,fy:.45}]:[],ok=[...SCN.map(s=>s[0]),...ph.map(p=>'p:'+p.id)],on=(b?b.on||[]:x.img?['p:m0']:[]).filter(k=>ok.includes(k));return{ph,on,use:on.length?on:SCN.map(s=>s[0])}};
 const bgX=new Set();
@@ -686,7 +958,7 @@ async unl(b,id){if(!await ask('계정 연결을 해제하시겠습니까?','해�
 async lcode(){const c=await rpc('link_code');open(`<h3 style="font-size:24px">다른 구글 계정 연결</h3><p style="margin-top:10px">연결할 계정으로 로그인한 뒤, 가입 신청 화면의 "연결 코드"에 입력해주십시오.</p><p class="all" style="font:700 34px ui-monospace,monospace;letter-spacing:.12em;margin:22px 0">${esc(c)}</p><p class="m">10분 동안 한 번만 사용할 수 있습니다. 이 코드를 가진 사람은 본인 이름으로 들어올 수 있으니 아무에게도 보여주지 마십시오.</p><button class="b" data-x style="margin-top:18px">닫기</button>`)},
 domain(){form('학교 계정 주소',[['v','이메일에서 @ 뒤쪽','text','예: school.hs.kr. 학교에서 학교 계정 로그인을 허용한 경우에만 입력해주십시오']],{v:site().domain||''},o=>{const v=o.v.toLowerCase().replace(/^.*@/,'');if(v&&!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v))say('주소를 확인해주십시오');return put('site/main',{...site(),domain:v})})},
 ed(b,t,id){edit(t,id)},nt(b,id){S.no=S.no===id?null:id;render()},sng(b,id){S.sng=id;trans(render,'swap')},tg(b,k){S[k]=!S[k];trans(render,'swap')},jc(b,c){S.jc=c;trans(render,'swap')},bc(b,c){S.bc=c;if(location.hash==='#board')trans(render,'swap')},
-post(b,id){if(id)location.hash='board/'+id;else if(b.tagName!=='A')goUp('#board')},alb(b,id){if(id)location.hash='gallery/'+id;else if(b.tagName!=='A')goUp('#gallery')},
+post(b,id){if(id)nav('board/'+id);else if(b.tagName!=='A')goUp('#board')},alb(b,id){if(id)nav('gallery/'+id);else if(b.tagName!=='A')goUp('#gallery')},
 big(b,id){const g=d.songs.find(x=>x.id===id);open(`<div class="row"><h3 style="font-family:var(--jp);font-size:24px">${esc(g.title)}</h3><span class="sp"></span><button class="b" data-x>닫기</button></div><div class="${S.hs?'hs':''} ${S.hm?'hm':''}" style="margin-top:24px">${lyr(g.lyrics)}</div>`,1)},
 read(b,id){if(!isR({id}))return act('mark',{p_kind:'reads',p_ref:id,p_on:true})},
 song(b,id){return act('mark',{p_kind:'songs',p_ref:id,p_on:!me().songs[id]})},
@@ -701,7 +973,7 @@ up(b,id){form('사진 · 영상 올리기',[['fs','사진 · 영상','files','�
 if(u){await sv({kind:'video',url:'https://youtu.be/'+u});$('#f_url').value='';$('#ytp').innerHTML=''}await sendAll(o.fs,'doc',p,({file,vid})=>sv({file,...(vid?{kind:'video',vid}:{kind:'image'})}))},null,'올리기');
 const e=$('#f_url');e.type='url';e.placeholder='https://youtu.be/...';e.insertAdjacentHTML('afterend','<div id="ytp"></div>');e.oninput=()=>{const u=yt(e.value.trim());$('#ytp').innerHTML=u?`<img src="https://i.ytimg.com/vi/${u}/hqdefault.jpg" alt="유튜브 영상 미리보기">${ic('play')}`:''}},
 pe(b,id){const p=id?posts().find(x=>x.id===id):{cat:S.bc==='전체'?'자유':S.bc};
-form(id?'글 수정':'글쓰기',[['cat','분류','sel','',[...new Set([...cats(),...(p.cat?[p.cat]:[])])].map(c=>[c,c])],['title','제목','text','','',1],['text','내용','tall','','',1],...(may('pimg')||un()||aPic()?[['img','사진','file','선택']]:[])],p,async o=>{const an=hid(o.cat),nm=!an&&incog(o.cat);if(!('img' in o)&&p.img)o.img=p.img;if(an&&o.img&&!o.img.id.startsWith('anon/'))o.img=null;const nw=await act('post_save',{p_id:id||null,p_cat:o.cat,p_title:o.title,p_text:o.text,p_img:o.img||null,...(an?{p_anon:true}:nm?{p_anon:false}:{})});if(p.img&&(!o.img||p.img.id!==o.img.id))await rmFiles(own(p));if(!id&&nw)location.hash='board/'+nw},null,id?'저장':'올리기',o=>hid(o.cat)?rpc('pic_new'):'board/'+S.uid);
+form(id?'글 수정':'글쓰기',[['cat','분류','sel','',[...new Set([...cats(),...(p.cat?[p.cat]:[])])].map(c=>[c,c])],['title','제목','text','','',1],['text','내용','tall','','',1],...(may('pimg')||un()||aPic()?[['img','사진','file','선택']]:[])],p,async o=>{const an=hid(o.cat),nm=!an&&incog(o.cat);if(!('img' in o)&&p.img)o.img=p.img;if(an&&o.img&&!o.img.id.startsWith('anon/'))o.img=null;const nw=await act('post_save',{p_id:id||null,p_cat:o.cat,p_title:o.title,p_text:o.text,p_img:o.img||null,...(an?{p_anon:true}:nm?{p_anon:false}:{})});if(p.img&&(!o.img||p.img.id!==o.img.id))await rmFiles(own(p));/* 올린 뒤에는 목록에 남아 새 글을 보여줌. 자동으로 글 안으로 넘어가면 아이폰이 뒤로 갈 때 게시판을 건너뜀 */if(!id&&nw&&route()==='board'){if(S.bc!=='전체'&&S.bc!==o.cat){S.bc='전체';render()}const up0=()=>scrollTo(0,0);up0();setTimeout(up0,60)}},null,id?'저장':'올리기',o=>hid(o.cat)?rpc('pic_new'):'board/'+S.uid);
 let real=!!id&&!p.nick;const incog=c=>!!p.nick||anon().includes(c),hid=c=>incog(c)&&!(real&&pick()&&!p.nick),c=$('#f_cat'),im=$('#f_img'),n=document.createElement('p');n.className='m';n.id='anm';n.style.marginTop='10px';c.after(n);const sg=document.createElement('div');sg.className='nmc';c.after(sg);
 $('#fs').parentNode.insertAdjacentHTML('beforebegin','<p class="m" style="margin-top:16px"><b>특정인을 비방, 저격, 조롱하거나 허위 사실을 유포하는 글은 엄격히 금지합니다.</b> 위반한 글은 사전 통보 없이 삭제되며, 게시판 이용이 제한될 수 있습니다. 작성한 내용에 대한 책임은 작성자 본인에게 있습니다.</p>');
 (c.onchange=()=>{const an=hid(c.value),ch=pick()&&!p.nick&&incog(c.value);sg.innerHTML=ch?segH(!an):'';sg.hidden=!ch;sg.querySelectorAll('button').forEach((x,i)=>x.onclick=()=>{real=!!i;c.onchange()});n.hidden=!an&&!ch;n.textContent=!an&&ch?'학생들에게 실명이 표시됩니다.':an?`이름 대신 익명 닉네임이 표시되며, 닉네임은 글을 등록한 후 확인할 수 있습니다. ${aPic()?'사진에 본인을 알아볼 수 있는 내용이 없는지 확인해주십시오.':'사진은 첨부할 수 없습니다.'}${p.img&&!p.img.id.startsWith('anon/')?' 기존에 첨부한 사진은 삭제됩니다.':''}`:'';if(im){const h=an?!aPic():!(may('pimg')||un());im.hidden=h;const l=$('label[for="f_img"]');if(l)l.hidden=h;if(h)im.value=''}})()},
@@ -830,7 +1102,7 @@ lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')A.lm(0,-1);if(e.key==='
 
 /* 연결 */
 const ban=h=>{const b=$('#ban');if(h){$('#ban .w').innerHTML=h;if(b.hidden){b.hidden=false;grow(b)}}else if(!b.hidden)fold(b,()=>{b.hidden=true})};
-function signedOut(){psD=0;S.pon=false;pn++;S.r=null;setTimeout(live);S.st=null;S.uid=null;S.admin=false;S.pick.clear();S.ao='';S.draft={};S.th=S.sth=S.po=null;COLS.forEach(c=>d[c]=[]);d.duty=[];d.members=[];for(const p in URLS)delete URLS[p];KEEP.removeItem('photo-urls');if($('#dl').open)$('#dl').close();if(document.activeElement)document.activeElement.blur();render();front()}
+function signedOut(){KV.clear();psD=0;S.pon=false;pn++;S.r=null;setTimeout(live);S.st=null;S.uid=null;S.admin=false;S.pick.clear();S.ao='';S.draft={};S.th=S.sth=S.po=null;COLS.forEach(c=>d[c]=[]);d.duty=[];d.members=[];for(const p in URLS)delete URLS[p];KEEP.removeItem('photo-urls');if($('#dl').open)$('#dl').close();if(document.activeElement)document.activeElement.blur();render();front()}
 async function login(no,code,F){let{data:{session}}=await sb.auth.getSession();if(!session){const{error:e}=await sb.auth.signInAnonymously();if(e)say(e.status===429?'현재 로그인 요청이 많습니다. 잠시 후 다시 시도해주십시오':'연결하지 못했습니다. 인터넷을 확인해주십시오')}
 const r=await rpc('login',{p_no:no.trim(),p_code:code.trim()});if(!r.ok)say(/일치하지 않습니다/.test(r.msg)?F?'학번 또는 개인 코드가 일치하지 않습니다. 이미 비밀번호를 설정하셨다면 "학번으로 로그인"을 이용해주십시오':'학번 또는 비밀번호가 일치하지 않습니다':r.msg);if(document.activeElement)document.activeElement.blur();location.hash='home';await pull()}
 /* 다른 사람이 바꾼 내용: 화면을 보고 있을 때만 번호를 확인하고, 바뀌었으면 새로 받음 */
@@ -850,7 +1122,7 @@ setInterval(tick,1e4);document.addEventListener('visibilitychange',tick);
 async function back(){const q=BACK;BACK=null;if(!q)return;let k=null;try{k=JSON.parse(sessionStorage.getItem('g-login'));sessionStorage.removeItem('g-login')}catch{}
 const t=q.get('id_token');if(q.get('error')==='access_denied')return;if(!t||!k||k.s!==q.get('state')||Date.now()-k.t>9e5)return toast('구글 로그인을 마치지 못했습니다. 다시 해주십시오');
 const{error}=await sb.auth.signInWithIdToken({provider:'google',token:t,nonce:k.n}).catch(e=>({error:e}));if(error){console.error(error);toast('구글 로그인을 마치지 못했습니다. 다시 해주십시오')}}
-if(psOK)navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.go;if(/^#[a-z/]{1,30}$/.test(u||''))location.hash=u});
+if(psOK)navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.go;if(/^#[a-z/]{1,30}$/.test(u||''))nav(u)});
 async function start(){try{if(hsA()&&!localStorage.getItem('hs')){localStorage.setItem('hs','1');if(!sessionStorage.length)localStorage.setItem('keep','1')}}catch{}const q=new URLSearchParams(location.search);if(q.get('error')){toast('구글 로그인을 마치지 못했습니다. 개인 구글 계정으로 다시 해주십시오');history.replaceState(history.state,'',location.pathname);LH=''}try{await back();const{data:{session}}=await sb.auth.getSession();if(session){await pull();sb.rpc('tidy').then(()=>{},()=>{});sweep()}else{const f=front();if(!Object.keys(LT).length)await Promise.race([f,new Promise(r=>setTimeout(r,1200))]);render()}}catch(e){if(e.say)return;console.error(e);$('#v').innerHTML='<div class="w no" style="margin-top:60px">내용을 불러오지 못했습니다.<br><button class="b p" style="margin-top:14px" data-a="rel">다시 시도</button></div>'}}
 const C=window.SITE_CONFIG||{};
 if(!window.supabase)$('#v').innerHTML='<div class="w no" style="margin-top:60px">필요한 파일을 불러오지 못했습니다. 인터넷을 확인하고 새로고침해주십시오.</div>';
