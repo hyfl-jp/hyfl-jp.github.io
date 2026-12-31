@@ -35,6 +35,10 @@ $('#mark').innerHTML=[0,72,144,216,288].map(a=>`<path transform="translate(16 17
 /* 메인 그림. 하나로 고정하려면 config.js 에 scene: 0~3 을 넣음 */
 const SCN=[['fuji',3200,994,'붉은 해와 눈 덮인 후지산','후지산'],['torii',2400,1400,'물 위에 선 붉은 도리이','도리이'],['hanabi',0,0,'밤하늘의 불꽃놀이','마츠리 불꽃놀이'],['sakura',2400,1400,'활짝 핀 벚꽃 가지','벚꽃']],SI=(window.SITE_CONFIG||{}).scene;let SC=SCN[0],BGK='';
 const ART=()=>SC[0]==='hanabi'?`<div class="hbw" role="img" aria-label="${SC[3]}"></div><div class="fj hanabi"></div>`:`<div class="fj ${SC[0]}">${SC[0]==='fuji'?'<i></i>':''}<img src="${SC[0]}.webp" width="${SC[1]}" height="${SC[2]}" alt="${SC[3]}"></div><canvas class="fx" aria-hidden="true"></canvas>`;
+/* 그림을 불러오지 못하면 깨진 그림 표시(파란 물음표)를 감추고 몇 번 다시 불러옴 */
+const erN=new WeakMap();document.addEventListener('error',e=>{const i=e.target;if(i.nodeName!=='IMG'||!i.getAttribute('src')||/ytimg/.test(i.src)||i.closest('.hero .bpf'))return;i.dataset.er='';if(/^(blob|data):/.test(i.src))return;const v=i.getAttribute('src'),u=v.replace(/[?&]again=\d$/,''),o=erN.get(i),n=o&&o.u===u?o.n+1:1;erN.set(i,{u,n});/* 같은 주소는 사파리가 다시 요청하지 않으므로 번호를 붙임 */if(n<4)setTimeout(()=>{if(i.isConnected&&i.getAttribute('src')===v)i.src=u+(u.includes('?')?'&':'?')+'again='+n},n*1500)},true);document.addEventListener('load',e=>{const i=e.target;if(i.nodeName==='IMG'&&i.dataset.er!=null)delete i.dataset.er},true);
+/* 주소창이 위에 있는 기기는 배경을 화면 아래쪽에 맞추고, 아래에 있는 아이폰 세로 화면만 위쪽에 맞춤 */
+if(/iPhone|iPod/.test(navigator.userAgent))document.documentElement.classList.add('ip');
 const SAY='체육대회의 함성도, 문화제의 무대도. 일본어과의 모든 순간이 이곳에 모입니다.';
 /* 흩날리는 꽃잎과 불꽃놀이: 화면에 보일 때만 움직임 */
 const FX=(()=>{const mk=(w,f)=>{const c=document.createElement('canvas');c.width=c.height=w;f(c.getContext('2d'));return c},rnd=(a,b)=>a+Math.random()*(b-a);
@@ -645,7 +649,7 @@ const wh=H-Y;if(wh>12){const N=Math.min(90,wh/3|0),h=wh/N,k=.92;for(let i=0;i<N;
 /* 처음 보이는 순간부터 피어 있게 함 */
 const seed=()=>{add(-1.95,1,'kiku',.44,.4);add(-1.2,.66,'botan',.8,.24);add(-.35,.7,'yanagi',.2,.3);next=1.1};return{cv,draw,seed,push:add,clear:()=>{Q=[];next=1e9}}}
 /* 물 건너 도시와 랜드마크. 들어올 때마다 도쿄타워와 오사카성 중 하나. 직접 만든 3D 모형을 밤 조명으로 찍은 그림이고, -lit 은 불꽃 빛을 받은 모습 */
-const LM=Math.random()<.5?'tokyo':'osaka',IM={},pic=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=n+'.webp'}));
+const LM=Math.random()<.5?'tokyo':'osaka',IM={},pic=n=>IM[n]||(IM[n]=new Promise(r=>{let c=0;const f=()=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{if(++c<4)setTimeout(f,c*1500);else{delete IM[n];r(null)}};i.src=n+'.webp'+(c?'?again='+c:'')};f()}));
 function town(W,H,D,hz,lg){const Y=Math.round(H*hz),tw=LM==='tokyo',P=W<=H,h=Math.round(tw?Math.min(lg&&P?H*hz*.52:H*(lg?.42:.4),W*.95):Math.min(lg&&P?H*hz*.36:H*(lg?.27:.29),W*(P?.56:.4))),cx=W*(P?tw?.8:.7:lg?.5:.78),top=Math.max(0,Y-h-24),bot=Math.min(H,Math.ceil(Y+h*.8)),cv=mk(W*D,(bot-top)*D),rm=mk(W*D,(bot-top)*D);
 for(const c of[cv,rm]){c.className='hbc';c.style.cssText=`top:${top}px;height:${bot-top}px;bottom:auto`}rm.style.opacity=0;rm.style.mixBlendMode='screen';cv.style.opacity=0;cv.style.transition='opacity .9s';
 const put=(c,L,C)=>{const g=c.getContext('2d');g.setTransform(D,0,0,D,0,-top*D);g.imageSmoothingQuality='high';const ch=cl(H*.05,34,62),cw=ch*C.width/C.height;for(let x=cx-cw*.62-Math.ceil((cx-cw*.62)/cw)*cw,i=0;x<W;x+=cw-1,i++)g.drawImage(C,x,Y-ch,cw,ch+1);
@@ -659,8 +663,10 @@ Promise.all([LM,'city',LM+'-lit','city-lit'].map(pic)).then(([a,b,c,d])=>{if(!a|
 /* 물에 비친 모습 */
 const n=Math.ceil((bot-Y)/2),q=(bot-Y)/n;g.setTransform(1,0,0,1,0,0);for(let i=0;i<n;i++){const p=i/n,s=Y-top-(i+1)*q*1.3;if(s<0)break;g.globalAlpha=(tw?.6:.42)*(1-p)**1.4;g.drawImage(cv,0,s*D,cv.width,q*1.3*D,(Math.sin(i*.9)*(.5+p*5)+Math.sin(i*.37)*p*4)*D,(Y-top+i*q)*D,cv.width,q*D+.6)}g.globalAlpha=1;cv.style.opacity=1});return{cv,rm}}
 let el=null,st=null,sk=null,tn=null,lz=0,key='',T=0,last=0,on=0,q=1,ema=16,cnt=0,bw=0,bh=0,ob=null;
+/* 배경을 아래쪽에 맞춘 기기에서 주소창이 차지하는 높이. 스크롤 위치나 주소창 상태가 바뀌어도 그림 자리가 같음 */
+const barH=H=>{if(document.documentElement.classList.contains('ip')&&matchMedia('(orientation:portrait)').matches)return 0;const e=document.createElement('i');e.style.cssText='position:fixed;top:0;width:0;height:100svh;visibility:hidden';document.body.append(e);const h=e.offsetHeight;e.remove();return h?Math.max(0,H-h):0};
 function mount(){const b=$('#v .hbw');document.documentElement.classList.toggle('nite',!!b&&!!b.closest('.login'));el=b;if(!b)return;const lg=!!b.closest('.login'),W=Math.round(b.clientWidth),H=Math.round(b.clientHeight);if(!W||!H)return;if(ob!==b){ro.disconnect();ro.observe(b);ob=b}bw=W;bh=H;const D=Math.min(2,devicePixelRatio||1,Math.sqrt(2.3e6/(W*H)))*q,w=b.parentNode.querySelector('.w');let hz,ar;
-if(lg){hz=.94;const a=b.parentNode.querySelector('.fj').getBoundingClientRect(),z=b.getBoundingClientRect();ar=[a.left-z.left,a.top-z.top,a.width,a.height].map(Math.round);if(W<=H)hz=cl((ar[1]+ar[3]-6)/H,.3,.94)}else{hz=cl(1-(w?w.offsetHeight+6:H*.3)/H,.5,.74);ar=[0,H*.03|0,W,H*hz*.9|0]}
+if(lg){hz=.94;const a=b.parentNode.querySelector('.fj').getBoundingClientRect(),z=b.getBoundingClientRect();ar=[a.left-z.left,a.top+scrollY+barH(H),a.width,a.height].map(Math.round);if(W<=H)hz=cl((ar[1]+ar[3]-6)/H,.3,.94)}else{hz=cl(1-(w?w.offsetHeight+6:H*.3)/H,.5,.74);ar=[0,H*.03|0,W,H*hz*.9|0]}
 b.style.setProperty('--hz',W<=H?(hz*100).toFixed(1)+'%':'100%');const k=[W,H,D.toFixed(3),hz.toFixed(3),ar].join();if(k!==key||!st){key=k;sk=sky(W,H,D,hz);tn=town(W,H,D,hz,lg);st=stage(W,H,D,hz,ar);st.seed();T=0;sk.className=st.cv.className='hbc';if(RM.matches)st.draw(0)}
 if(st.cv.parentNode!==b)b.replaceChildren(sk,st.cv,tn.cv,tn.rm);if(!RM.matches){st.draw(T);go()}}
 function go(){if(on)return;on=1;last=performance.now();requestAnimationFrame(step)}
@@ -712,7 +718,7 @@ function patch(o,n,C){if(o.nodeType!==1){if(o.data!==n.data){o.data=n.data;if(n.
 if(HTM.has(o)){const h=hN(n.outerHTML);if(h!==HTM.get(o)){o.replaceWith(n);HTM.set(n,h)}return}
 if(o.nodeName==='CANVAS')return;
 if(o.nodeName==='svg'){const f=x=>x.outerHTML.replace(/wa\d+/g,'');if(f(o)!==f(n)){o.replaceWith(n);C.pop.push(n)}return}
-const on=o.classList.contains('on');for(const{name:k}of[...o.attributes])if(!n.hasAttribute(k)&&k!=='data-mv'&&k!=='open')o.removeAttribute(k);
+const on=o.classList.contains('on');for(const{name:k}of[...o.attributes])if(!n.hasAttribute(k)&&k!=='data-mv'&&k!=='data-er'&&k!=='open')o.removeAttribute(k);
 for(const{name:k,value:x}of[...n.attributes])if(k!=='open'&&o.getAttribute(k)!==x&&!(k==='src'&&/ytimg/.test(x)&&o.src===x.replace('hq720','mqdefault')))o.setAttribute(k,x);
 if(!on&&o.classList.contains('on')&&o.parentNode.matches('.pa'))C.hit.push(o);
 kids(o,n,C);const N=o.nodeName;if(N==='INPUT'){if(/^(checkbox|radio)$/.test(o.type))o.checked=n.hasAttribute('checked');else if(o.type!=='password'&&o.value!==n.value)o.value=n.value}else if((N==='TEXTAREA'||N==='SELECT')&&o.value!==n.value)o.value=n.value}
