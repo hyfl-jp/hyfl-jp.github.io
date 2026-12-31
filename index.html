@@ -47,6 +47,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 /* 머리 */
 header{position:sticky;top:0;z-index:40;font-family:"SF Pro KR","SF Pro Text",-apple-system,"Pretendard Variable",Pretendard,sans-serif;background:light-dark(#f5f5f7cc,#161617cc);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);transition:background .24s}
 header.fo{background:light-dark(#fafafc,#161617)}
+/* 로그인 화면: 배경이 고정되어 있으므로 위쪽 바도 고정하고, 끝에서 튕기지 않게 함 */
+.lg{overscroll-behavior-y:none}.lg header{position:fixed;left:0;right:0}.lg body{padding-top:var(--hh,44px)}
+@media(max-width:833px),(pointer:coarse){:root{--hh:48px}}
+@media(min-width:600px) and (max-width:833px),(min-width:600px) and (min-height:501px) and (pointer:coarse){:root{--hh:54px}}
+/* 홈 화면에 추가한 앱: 위쪽 바가 불투명해야 아이폰과 아이패드가 상태 표시줄까지 같은 색으로 채우고 흐림 효과를 덧씌우지 않음 */
+@media(display-mode:standalone){header{background:light-dark(#fafafc,#161617);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(display-mode:standalone) and (min-width:901px){.adm::before{content:"";position:fixed;inset:0 0 auto;height:14px;background:var(--bg);z-index:30}}
 .top{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;max-width:1024px;margin:0 auto;padding:0 14px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}.logo svg{width:28px;height:28px}
 .top .logo{height:44px;width:36px;justify-content:center}.top .logo svg{width:23px;height:23px}.top .logo path{stroke:light-dark(#fafafc,#161617);stroke-width:1.5}.top .logo g{fill:var(--ink)}.top .logo circle{fill:var(--bg)}.top .logo.em{width:auto;gap:8px}.top .logo.em svg:not(.jp){display:none}.top .logo.em s{width:1px;height:13px;background:var(--ink);opacity:.22}.top .logo.em .jp{width:24px;height:16px}.top .logo .jp rect{fill:#fff;stroke:light-dark(#1d1d1f,#0000);stroke-width:1.2}.top .logo .jp circle{fill:#bc002d}.top .logo.em i{width:20px;height:26px;background:var(--ink);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
@@ -272,6 +279,6 @@ a.pl{display:flex;gap:16px;align-items:center;padding:26px 4px;text-decoration:n
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=3754a549"></script>
+<script src="app.js?v=023ed29d"></script>
 </body>
 </html>

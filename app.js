@@ -52,8 +52,8 @@ function petals(t,dt){const n=Math.max(14,Math.min(26,W*H/46000|0));while(P.leng
 for(const p of P){p.a+=p.va*dt;p.b+=p.vb*dt;p.c+=p.vc*dt;const fl=Math.cos(p.b);p.x+=(wind+22*Math.sin(t*.9+p.ph)+16*fl)*p.z*dt/W;p.y+=(30+15*Math.abs(fl)+5*Math.sin(t*1.3+p.ph))*p.z*dt/H;if(p.y>1.06||p.x>1.15)seed(p,1);
 const A=.98*Math.sin(p.a),Q=1.08*Math.sin(p.b),ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(Q),sb=Math.sin(Q),cc=Math.cos(p.c),sc=Math.sin(p.c),near=p.z>1.32,s=(near?1.25:1)*p.z*17/96;
 g.setTransform(D*s*(cc*cb-sc*sa*sb),D*s*(sc*cb+cc*sa*sb),-D*s*sc*ca,D*s*cc*ca,D*p.x*W,D*p.y*H);g.globalAlpha=near?.72:p.z<.8?.62:.95;g.drawImage(SP[(p.i?3:0)+(near?6:0)+p.k],-64,-66)}}
-function step(ms){const c=$('#v .fx');if(!c||RM.matches||document.hidden){on=0;return}requestAnimationFrame(step);if(c===cv&&busy()){last=ms;return}const r=c.getBoundingClientRect();if(r.bottom<0||!r.width){last=ms;return}
-const t=ms/1e3,dt=Math.min(.05,(ms-last)/1e3);last=ms;D=Math.min(2,devicePixelRatio||1);const w=Math.round(r.width*D),h=Math.round(r.height*D);if(c!==cv||c.width!==w||c.height!==h){cv=c;c.width=w;c.height=h;g=c.getContext('2d')}W=r.width;H=r.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(D,0,0,D,0,0);
+function step(ms){const c=$('#v .fx');if(!c||RM.matches||document.hidden){on=0;return}requestAnimationFrame(step);if(c===cv&&(busy()||fast()&&c.closest('.hero'))){last=ms;return}const r=c.getBoundingClientRect();if(r.bottom<0||!r.width){last=ms;return}
+const t=ms/1e3,dt=Math.min(.05,(ms-last)/1e3);last=ms;D=Math.min(2,devicePixelRatio||1,Math.sqrt(1.8e6/(r.width*r.height)));const w=Math.round(r.width*D),h=Math.round(r.height*D);if(c!==cv||c.width!==w||c.height!==h){cv=c;c.width=w;c.height=h;g=c.getContext('2d')}W=r.width;H=r.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(D,0,0,D,0,0);
 {SP=SP||[0,1].flatMap(b=>[0,1].flatMap(k=>[[.35,.075],[.39,.055],[.32,.09]].map(q=>leaf(q[0],q[1],k,b*3))));petals(t,dt)}}
 const go=()=>{if(!on&&!RM.matches){on=1;last=performance.now();requestAnimationFrame(step)}};document.addEventListener('visibilitychange',go);return go})();
 {const e=(window.SITE_CONFIG||{}).emblem;if(e){const l=$('.top .logo'),i=document.createElement('i');l.classList.add('em');i.style.webkitMaskImage=i.style.maskImage=`url("${encodeURI(e)}")`;l.append(i);l.insertAdjacentHTML('beforeend','<s></s><svg class="jp" viewBox="0 0 33 22" aria-hidden="true"><rect x=".5" y=".5" width="32" height="21"/><circle cx="16.5" cy="11" r="6.3"/></svg>')}}
@@ -381,7 +381,7 @@ const navs=()=>NAV.filter(n=>!(site().off||[]).includes(n[0])),vis=k=>!(site().o
 /* #events/아이디, #pledge/아이디 는 하나만 보는 페이지. 없는 아이디면 전체 목록 */
 const subI=()=>location.hash.split('/')[1]||'',evH=id=>'#events'+(d.events.some(e=>e.id===id)?'/'+id:'');
 const route=()=>{const h=location.hash.slice(1).split('/')[0];return[...navs().map(n=>n[0]),'me','admin'].includes(h)?h:'home'};
-function chrome(){$('footer').hidden=!S.r;if(!S.r){$('#tabs').innerHTML=$('#ic').innerHTML='';return}const r=route(),u=myT().filter(t=>t.uu).length,s=(un()?allT().filter(t=>t.us).length+waits().length:0)+flN();const bd=n=>n?`<i class="bdg" style="font-style:normal">${n}</i>`:'';
+function chrome(){$('footer').hidden=!S.r;document.documentElement.classList.toggle('lg',!S.r);if(!S.r){$('#tabs').innerHTML=$('#ic').innerHTML='';return}const r=route(),u=myT().filter(t=>t.uu).length,s=(un()?allT().filter(t=>t.us).length+waits().length:0)+flN();const bd=n=>n?`<i class="bdg" style="font-style:normal">${n}</i>`:'';
 const tb=navs().map(([k,l])=>`<a href="#${k}" class="${r===k?'on':''}" ${r===k?'aria-current="page"':''}>${l}</a>`).join('');morph($('#tabs'),tb);
 morph($('#ic'),`<a href="#voice" aria-label="우편함${u?', 새 답장 '+u:''}">${ic('mail')}${bd(u)}</a><a href="#me" class="${r==='me'?'on':''}" aria-label="내 정보">${ic('me')}</a>${isA()?`<a href="#admin" class="${r==='admin'?'on':''}" aria-label="관리자">${ic('gear')}${bd(s)}</a>`:''}<button id="ham" aria-label="메뉴" aria-expanded="${HD.classList.contains('fo')}"><i></i><i></i></button>`);
 const x=site(),ct=(v)=>{v=v||'';return /^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https:\/\/(www\.)?/,''))}</a>`:/^[\d-]{9,14}$/.test(v)?`<a href="tel:${v}" style="text-decoration:none">${v}</a>`:esc(v||'준비 중')};
@@ -670,7 +670,7 @@ if(lg){hz=.94;const a=b.parentNode.querySelector('.fj').getBoundingClientRect(),
 b.style.setProperty('--hz',W<=H?(hz*100).toFixed(1)+'%':'100%');const k=[W,H,D.toFixed(3),hz.toFixed(3),ar].join();if(k!==key||!st){key=k;sk=sky(W,H,D,hz);tn=town(W,H,D,hz,lg);st=stage(W,H,D,hz,ar);st.seed();T=0;sk.className=st.cv.className='hbc';if(RM.matches)st.draw(0)}
 if(st.cv.parentNode!==b)b.replaceChildren(sk,st.cv,tn.cv,tn.rm);if(!RM.matches){st.draw(T);go()}}
 function go(){if(on)return;on=1;last=performance.now();requestAnimationFrame(step)}
-function step(ms){if(!el||!el.isConnected||document.hidden||RM.matches){on=0;return}requestAnimationFrame(step);if(busy()){last=ms;return}const dt=ms-last;last=ms;if(el.getBoundingClientRect().bottom<=0)return;T+=Math.min(.05,dt/1e3);
+function step(ms){if(!el||!el.isConnected||document.hidden||RM.matches){on=0;return}requestAnimationFrame(step);if(busy()||fast()&&el.closest('.hero')){last=ms;return}const dt=ms-last;last=ms;if(el.getBoundingClientRect().bottom<=0)return;T+=Math.min(.05,dt/1e3);
 /* 기기가 버거워하면 선명도를 조금 낮춤 */
 if(dt>120){cnt=0;ema=16}else{ema+=(dt-ema)*.05;cnt++}if(cnt>90&&ema>23&&q>.6){q*=.82;den=Math.max(.5,den*.75);cnt=0;ema=16;mount();return}const z=Math.min(.95,st.draw(T)*.6);if(Math.abs(z-lz)>.015)tn.rm.style.opacity=lz=+z.toFixed(2)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&el)go()});/* 자리의 크기가 바뀌면 다시 맞춤 */
@@ -700,7 +700,7 @@ const run=()=>{if(!on){on=1;step()}};
 function mount(){const E=$$('#v .tw.alt');L=[];if(!E.length||RM.matches)return;for(const el of E){const cs=[...el.children].filter(x=>x.tagName==='SPAN').map(x=>getComputedStyle(x)),k=[el.tagName,el.clientWidth,devicePixelRatio,el.textContent,...cs.flatMap(c=>[c.fontSize,c.fontFamily,c.color,c.lineHeight])].join('|');
 let o=cache.get(k);if(!o){try{o=build(el)}catch(e){console.error(e);continue}if(cache.size>5)cache.clear();cache.set(k,o)}const old=el.querySelector('canvas');if(old&&old!==o.cv)old.remove();if(o.cv.parentNode!==el)el.append(o.cv);el.classList.add('cv');L.push(o)}run()}
 const again=()=>{cache.clear();mount()};if(document.fonts)document.fonts.addEventListener('loadingdone',again);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>setTimeout(again,60));addEventListener('resize',()=>mount());
-let lt=performance.now();setInterval(()=>{if(performance.now()-lt<HM().sec*1000||!L.length||RM.matches||document.hidden||S.hero===0)return;S.ja=!S.ja;lt=sw=performance.now();$$('#v .tw.alt').forEach(e=>e.classList.toggle('ja',S.ja));run()},200);return{mount}})();
+let lt=performance.now();setInterval(()=>{if(performance.now()-lt<HM().sec*1000||!L.length||RM.matches||document.hidden||S.hero===0||fast())return;S.ja=!S.ja;lt=sw=performance.now();$$('#v .tw.alt').forEach(e=>e.classList.toggle('ja',S.ja));run()},200);return{mount}})();
 let VT,PK='',T0=0,PG=0;
 /* 부드러운 갱신: 화면을 통째로 다시 그리지 않고 바뀐 곳만 고친 뒤, 생긴 것은 펼치고 없어진 것은 접고 움직인 것은 미끄러지게 함 */
 const SPR='cubic-bezier(.32,.72,0,1)',Z0={height:'0px',minHeight:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px'};let Q=0,mvT=0;
@@ -753,20 +753,23 @@ for(const e of col)fold(e,()=>e.remove());for(const[e]of abs){e.animate([{opacit
 const IMS=new Set();document.addEventListener('load',e=>{const i=e.target;if(i.tagName!=='IMG'||RM.matches||i.closest('.hero,.fj,.bpf,.login'))return;const k=i.src.split('?')[0];if(IMS.has(k)||k.startsWith('data:'))return;IMS.add(k);i.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease'})},true);
 /* 전체 화면 메뉴가 덮고 있는지, 화면이 넘어가는 중인지. 그동안 배경 그림은 쉼 */
 const cov=()=>HD.classList.contains('fo')&&/^m(:|$)/.test(FL.dataset.k||''),busy=()=>!!document.documentElement.dataset.vt||cov();
-function trans(fn,k){const h=document.documentElement;if(RM.matches||document.hidden||cov())return fn();const g=()=>{Q++;try{fn()}finally{Q--}};if(!document.startViewTransition){g();$('#v').animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease'});return}h.dataset.vt=k;const t=VT=document.startViewTransition(g);t.ready.catch(()=>{});t.updateCallbackDone.catch(e=>console.error(e));t.finished.catch(()=>{}).then(()=>{if(VT===t)delete h.dataset.vt})}
+function trans(fn,k){const h=document.documentElement;if(RM.matches||document.hidden||cov())return fn();const g=()=>{Q++;try{fn()}finally{Q--}};/* 홈 화면에 추가한 아이폰, 아이패드 앱은 전환용 화면 사진이 상태 표시줄 높이만큼 어긋나므로 쓰지 않음 */if(!document.startViewTransition||iosD&&hsA()){g();$('#v').animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease'});return}h.dataset.vt=k;const t=VT=document.startViewTransition(g);t.ready.catch(()=>{});t.updateCallbackDone.catch(e=>console.error(e));t.finished.catch(()=>{}).then(()=>{if(VT===t)delete h.dataset.vt})}
 const page=(k='page',y=0)=>trans(()=>{PG=1;try{render()}finally{PG=0}scrollTo(0,y);rise()},k);
 /* 스크롤 효과: 화면마다 "어디까지 내려봤는지"(m)를 기억하고 거기에 맞춰 움직임. 그래서 다시 올리거나 새로 그려도 반복되지 않음 */
-const SEEN={},topOf=e=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t},eo=p=>1-(1-p)**3;let RV=[],RR=null,rf=0,rl=0;
-const MV={tile:(e,q)=>{e.style.opacity=.3+.7*q;e.style.translate=`0 ${90*(1-q)}px`;e.style.scale=.94+.06*q},up:(e,q)=>{e.style.opacity=q;e.style.translate=`0 ${46*(1-q)}px`},pic:(e,q)=>{e.style.opacity=q;e.style.translate=`0 ${80*(1-q)}px`;e.style.scale=.96+.04*q},word:(e,q)=>{e.style.opacity=.14+.86*q}};
-const done=e=>{const x=e;x.style.opacity=x.style.translate=x.style.scale=x.style.clipPath=x.style.willChange=''};
-function apply(){const R=RR;RV=RV.filter(o=>{const p=o.t<R.b?1:Math.max(0,Math.min(1,(R.s-o.a)/o.r));if(p>=.998){done(o.e);return false}if(p!==o.p){if(p>0&&!o.w&&o.k!=='word'){o.w=1;o.e.style.willChange='opacity,translate,scale'}o.p=p;MV[o.k](o.e,o.k==='word'?p:eo(p))}return true})}
-function rise(){if(PG)return;const v=$('#v'),H=innerHeight,h=v.offsetHeight;RV.forEach(o=>done(o.e));RV=[];const R=RR=SEEN[PK]||(SEEN[PK]={b:scrollY+H-80,m:scrollY+H,s:scrollY+H,h});if(h>R.h){R.m+=h-R.h;R.s+=h-R.h}R.h=h;if(RM.matches||S.admin||!S.r)return;
-const end=document.documentElement.scrollHeight-6,add=(e,k,t,a,r)=>{const z=Math.min(a+r,end);a=Math.min(a,z-40);if(R.b>t||R.s>=z)return;RV.push({e,k,t,a,r:z-a,p:-1})};
-$$('#v .tile,#v .hd,#v .sh,#v .c,#v .nt,#v .po,#v .al>button,#v .tl li,#v .tk,#v .pl,#v .evc,#v .two .li,#v .sg,#v .mb,#v .ps').forEach(e=>{if(e.parentNode.closest('.tile,.c'))return;const t=topOf(e),k=e.matches('.tile')?'tile':e.matches('.al>button,.c')?'pic':'up';add(e,k,t,t+(k==='up'?14:0),k==='up'?190:k==='pic'?H*.38:k==='tile'?H*.5:H*.72)});
-$$('#v .say').forEach(b=>{const L=[...b.querySelectorAll('i')],t=topOf(b);L.forEach((e,i)=>add(e,'word',t,t+H*.22+i/L.length*(H*.42),H*.12))});apply();move()}
-function move(){if(!rf){rf=1;rl=performance.now();requestAnimationFrame(frame)}}
-function frame(ms){const R=RR;rf=0;if(!R)return;const dt=Math.min(.3,Math.max(0,ms-rl)/1e3);R.m=Math.max(R.m,scrollY+innerHeight);const hr=$('#v .hero');S.hero=hr?+(scrollY<hr.offsetHeight):1;if(hr&&!S.hero&&!S.hs){S.hs=1;hr.classList.add('seen')}
-if(!RV.length){R.s=R.m;return}R.s+=(R.m-R.s)*(1-Math.exp(-11*dt));if(R.m-R.s<.6)R.s=R.m;apply();if(R.s<R.m){rf=1;rl=ms;requestAnimationFrame(frame)}}
+const SEEN={},topOf=e=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};let RV=[],RR=null,rf=0;
+/* 나타나는 움직임은 한 번 시작하면 기기의 그래픽 쪽에서 끝까지 진행함. 스크롤하는 동안 스크립트가 매번 계산하지 않아 끊기지 않음 */
+const MV={tile:[.3,90,.94,700],up:[0,46,1,600],pic:[0,80,.96,650],word:[.14,0,1,500]};
+const done=e=>{e.style.opacity=e.style.translate=e.style.scale=''};
+const hide=o=>{const[a,y,c]=MV[o.k],q=o.e.style;q.opacity=a;if(y)q.translate=`0 ${y}px`;if(c<1)q.scale=c};
+function apply(){const m=RR.m,L=[];RV=RV.filter(o=>o.a>m||(L.push(o),false));if(!L.length)return;L.forEach(o=>done(o.e));const O=L.map(o=>getComputedStyle(o.e).opacity);L.forEach((o,i)=>{const[a,y,c,t]=MV[o.k],f={opacity:a},z={opacity:O[i]};if(y){f.translate=`0 ${y}px`;z.translate='0 0'}if(c<1){f.scale=c;z.scale=1}o.e.animate([f,z],{duration:t,delay:o.d,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'})})}
+function rise(){if(PG)return;const v=$('#v'),H=innerHeight,h=v.offsetHeight;RV.forEach(o=>done(o.e));RV=[];const R=RR=SEEN[PK]||(SEEN[PK]={b:scrollY+H-80,m:scrollY+H,h});if(h>R.h)R.m+=h-R.h;R.h=h;if(RM.matches||S.admin||!S.r)return;
+const end=document.documentElement.scrollHeight-6,add=(e,k,t,a,d=0)=>{a=Math.min(a,end-40);if(R.b>t||R.m>=a)return;RV.push({e,k,a,d})};
+$$('#v .tile,#v .hd,#v .sh,#v .c,#v .nt,#v .po,#v .al>button,#v .tl li,#v .tk,#v .pl,#v .evc,#v .two .li,#v .sg,#v .mb,#v .ps').forEach(e=>{if(e.parentNode.closest('.tile,.c'))return;const t=topOf(e),k=e.matches('.tile')?'tile':e.matches('.al>button,.c')?'pic':'up';add(e,k,t,t+(k==='up'?24:50))});
+$$('#v .say').forEach(b=>{const L=[...b.querySelectorAll('i')],t=topOf(b);L.forEach((e,i)=>add(e,'word',t,t+H*.2,Math.min(i*45,900)))});RV.forEach(hide);apply();move()}
+/* 빠르게 넘기면 속도만큼 미리 시작해서 화면에 들어올 때는 이미 보이게 함 */
+let ly=0,lm=0,sv=0;const fast=()=>sv>.7&&performance.now()-lm<120;
+function move(){if(!rf){rf=1;requestAnimationFrame(frame)}}
+function frame(){const R=RR,n=performance.now(),y=scrollY,g=n-lm;sv=g<120?Math.abs(y-ly)/Math.max(g,8):0;const up=y<ly;ly=y;lm=n;rf=0;if(!R)return;R.m=Math.max(R.m,y+innerHeight+(up?0:Math.min(sv*350,innerHeight*1.5)));const hr=$('#v .hero');S.hero=hr?+(y<hr.offsetHeight):1;if(hr&&!S.hero&&!S.hs){S.hs=1;hr.classList.add('seen')}if(RV.length)apply()}
 addEventListener('scroll',move,{passive:true});addEventListener('resize',()=>rise());let rsT=0;new ResizeObserver(()=>{if(!RR||$('#v').offsetHeight===RR.h)return;const w=mvT-performance.now();clearTimeout(rsT);if(w>0)rsT=setTimeout(()=>rise(),w+20);else rise()}).observe($('#v'));
 $('#v').addEventListener('focusin',e=>{if(RR){RR.m=Math.max(RR.m,topOf(e.target)+e.target.offsetHeight+260);move()}});
 /* 첫 등장: 도중에 다시 그려져도 이어서 움직임 */
