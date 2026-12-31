@@ -104,6 +104,7 @@ section{padding:clamp(60px,8.5vw,112px) 0 0}main{flex:1 0 auto;width:100%;paddin
 .no{padding:44px 20px;text-align:center;color:var(--mut);background:var(--soft);border-radius:24px}
 .pg{height:4px;background:var(--line);border-radius:4px;overflow:hidden}.pg i{display:block;height:100%;background:light-dark(var(--red),#e0304c);transition:width .3s}
 .who{font-size:13px;color:var(--mut);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nmc{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:15px;font-weight:600}.nmc[hidden]{display:none}.nmc div{display:flex;padding:3px;border-radius:99px;background:light-dark(#ececef,#2a2a2d)}.nmc button{border:0;border-radius:99px;min-height:38px;padding:0 20px;font-size:15px;font-weight:600;background:none;color:var(--mut)}.nmc button[aria-pressed=true]{background:light-dark(#fff,#636366);color:var(--ink);box-shadow:0 1px 4px #0002}
 .chips{display:flex;gap:8px;margin-bottom:22px}.chips .b{border-radius:99px;flex:none}.chips .b.on{background:var(--ink);color:var(--bg)}
 /* 투표 */
 .op{display:block;width:100%;min-height:52px;padding:13px 18px;margin-top:8px;border:1px solid transparent;border-radius:14px;background:var(--bg);position:relative;overflow:hidden}
@@ -198,7 +199,8 @@ header{view-transition-name:hd}.as{view-transition-name:as}
 #dl::backdrop,#lb::backdrop{opacity:0;transition:opacity .3s var(--ap),display .3s allow-discrete,overlay .3s allow-discrete}#dl[open]::backdrop,#lb[open]::backdrop{opacity:1}
 @starting-style{#dl[open],#lb[open]{opacity:0;transform:translateY(26px) scale(.97)}#dl[open]::backdrop,#lb[open]::backdrop{opacity:0}}
 #ask{width:min(330px,86vw);border-radius:22px;text-align:center;overflow:hidden;background:light-dark(#fff,#1f1f21);color:var(--ink)}#ask h3{font-size:19px;line-height:1.4;padding:28px 22px 0;word-break:keep-all}#ask p{font-size:15px;line-height:1.55;color:var(--mut);padding:9px 24px 26px;word-break:keep-all}
-#ask div{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid light-dark(#e2e2e6,#37373a)}#ask button{min-height:54px;font-size:17px;font-weight:500;color:var(--ink);background:none;border:0;border-radius:0}#ask button+button{border-left:1px solid light-dark(#e2e2e6,#37373a);font-weight:700;color:light-dark(#d70015,#ff6961)}#ask button.go{color:light-dark(#0066cc,#4da3ff)}#ask button:active{background:light-dark(#f0f0f3,#2c2c2f)}#ask button:focus-visible{outline-offset:-4px}
+#ask div{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid light-dark(#e2e2e6,#37373a)}#ask button{min-height:54px;font-size:17px;font-weight:500;color:var(--ink);background:none;border:0;border-radius:0}#ask button+button{border-left:1px solid light-dark(#e2e2e6,#37373a);font-weight:700;color:light-dark(#d70015,#ff6961)}#ask button.go{color:light-dark(#0066cc,#4da3ff)}#ask button:active{background:light-dark(#f0f0f3,#2c2c2f)}#ask:focus{outline:none}#ask button:focus-visible{outline:none;background:light-dark(#e8e8ed,#37373b)}
+.ckf>label{display:inline-block;width:calc(100% - 40px);padding:12px 0;margin:0;vertical-align:middle}.ckf>input[type=checkbox]{vertical-align:middle}
 #ask[open]{animation:akin .26s cubic-bezier(.2,.9,.3,1)}#ask::backdrop{background:#0007;animation:vf .2s}@keyframes akin{from{opacity:0;transform:scale(1.12)}}
 dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul::backdrop{animation:vf .36s var(--ap)}
 #toast{transition:opacity .3s var(--ap),transform .55s var(--out)}
@@ -252,6 +254,6 @@ dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=a8624b29"></script>
+<script src="app.js?v=b4fcb296"></script>
 </body>
 </html>
