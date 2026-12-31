@@ -197,6 +197,9 @@ header{view-transition-name:hd}.as{view-transition-name:as}
 #dl[open],#lb[open]{opacity:1;transform:none;transition:opacity .34s var(--ap),transform .6s var(--out),display .6s allow-discrete,overlay .6s allow-discrete}
 #dl::backdrop,#lb::backdrop{opacity:0;transition:opacity .3s var(--ap),display .3s allow-discrete,overlay .3s allow-discrete}#dl[open]::backdrop,#lb[open]::backdrop{opacity:1}
 @starting-style{#dl[open],#lb[open]{opacity:0;transform:translateY(26px) scale(.97)}#dl[open]::backdrop,#lb[open]::backdrop{opacity:0}}
+#ask{width:min(330px,86vw);border-radius:22px;text-align:center;overflow:hidden;background:light-dark(#fff,#1f1f21);color:var(--ink)}#ask h3{font-size:19px;line-height:1.4;padding:28px 22px 0;word-break:keep-all}#ask p{font-size:15px;line-height:1.55;color:var(--mut);padding:9px 24px 26px;word-break:keep-all}
+#ask div{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid light-dark(#e2e2e6,#37373a)}#ask button{min-height:54px;font-size:17px;font-weight:500;color:var(--ink);background:none;border:0;border-radius:0}#ask button+button{border-left:1px solid light-dark(#e2e2e6,#37373a);font-weight:700;color:light-dark(#d70015,#ff6961)}#ask button.go{color:light-dark(#0066cc,#4da3ff)}#ask button:active{background:light-dark(#f0f0f3,#2c2c2f)}#ask button:focus-visible{outline-offset:-4px}
+#ask[open]{animation:akin .26s cubic-bezier(.2,.9,.3,1)}#ask::backdrop{background:#0007;animation:vf .2s}@keyframes akin{from{opacity:0;transform:scale(1.12)}}
 dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul::backdrop{animation:vf .36s var(--ap)}
 #toast{transition:opacity .3s var(--ap),transform .55s var(--out)}
 .fg .l>*,.fg>div+div{animation:fg .5s var(--out) both}.fg .l>:nth-child(2){animation-delay:.03s}.fg .l>:nth-child(3){animation-delay:.06s}.fg .l>:nth-child(4){animation-delay:.09s}.fg .l>:nth-child(5){animation-delay:.12s}.fg .l>:nth-child(6){animation-delay:.15s}.fg .l>:nth-child(n+7){animation-delay:.18s}.fg>div+div{animation-delay:.1s}
@@ -244,10 +247,11 @@ dialog:not([open]){pointer-events:none}#ul[open]{animation:vn .5s var(--out)}#ul
 <dialog id="dl"><div class="in" id="di"></div></dialog>
 <dialog id="lb"></dialog>
 <dialog id="ul"></dialog>
+<dialog id="ask" role="alertdialog" aria-labelledby="askt" aria-describedby="askm"></dialog>
 <div id="toast" role="status"></div>
 <div id="pr"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script src="config.js?v=0647f247"></script>
-<script src="app.js?v=fa7fb3b4"></script>
+<script src="app.js?v=a8624b29"></script>
 </body>
 </html>
